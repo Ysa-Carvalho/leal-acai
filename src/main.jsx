@@ -4,6 +4,9 @@ import { BrowserRouter } from "react-router-dom";
 import "./styles/tokens.css";
 import "./index.css";
 import App from "./App.jsx";
+import { iniciarDados } from "./services/storage";
+
+iniciarDados();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
