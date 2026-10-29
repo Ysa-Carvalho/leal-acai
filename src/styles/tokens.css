@@ -1,0 +1,43 @@
+:root {
+  /* Fundo e superfícies */
+  --color-bg: #1c0e20;
+  --color-surface: #291a2d;
+  --color-surface-alt: #342438;
+  --color-input: #1e0b24;
+
+  /* Roxo principal */
+  --color-primary: #8b2fc9;
+  --color-primary-light: #9d3cf0;
+  --color-primary-dark: #6b118c;
+
+  /* Textos */
+  --color-text: #fff8ee;
+  --color-text-muted: #d0c2d5;
+  --color-text-soft: #f4dbf5;
+  --color-text-tint: #efd1ff;
+
+  /* Destaques */
+  --color-accent: #e3b5ff;
+  --color-success: #4edea3;
+  --color-error: #ffb4ab;
+
+  /* Header e dock (barra de baixo), com transparência */
+  --color-header: rgba(28, 14, 32, 0.85);
+  --color-dock: rgba(28, 14, 32, 0.95);
+
+  /* Fonte */
+  --font-main: "Plus Jakarta Sans", sans-serif;
+
+  /* Cantos arredondados */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-full: 9999px;
+
+  /* Espaçamentos (padrão nosso, não vem do Figma) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
