@@ -1,0 +1,54 @@
+/* Estilo do Dashboard. Mobile-first: o padrão é celular. */
+.titulo {
+  margin: 0 0 var(--space-1);
+  font-size: 1.5rem;
+}
+
+.sub {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* 2 colunas no celular */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.rotulo {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.valor {
+  font-size: 1.75rem;
+  color: var(--color-text);
+}
+
+/* Cores de destaque vindas do tokens.css */
+.ok {
+  color: var(--color-success);
+}
+
+.erro {
+  color: var(--color-error);
+}
+
+/* 3 colunas a partir de tela média */
+@media (min-width: 768px) {
+  .grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

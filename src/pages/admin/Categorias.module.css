@@ -1,0 +1,170 @@
+/* Estilo da tela de Categorias. Mobile-first: o padrão é celular. */
+
+.titulo {
+  margin: 0 0 var(--space-1);
+  font-size: 1.5rem;
+}
+
+.sub {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* Bloco do formulário de nova seção */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+/* Campo de texto: altura de 48px */
+.campo {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--color-input);
+  color: var(--color-text);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.campo:focus {
+  outline: 2px solid var(--color-primary);
+}
+
+/* Botão principal (roxo) */
+.botao {
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  background: var(--color-primary-dark);
+  color: var(--color-text);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao:active {
+  background: var(--color-primary);
+}
+
+/* Botão secundário (contorno) */
+.botaoSec {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Botão de excluir (vermelho) */
+.botaoPerigo {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Lista de seções */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada seção é um cartão */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.itemDesligado {
+  opacity: 0.55;
+}
+
+.linhaTopo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ordem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: var(--color-primary-dark);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.nome {
+  flex: 1;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.tipo {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+/* Linha dos botões de cada seção */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mensagem {
+  margin: 0 0 var(--space-3);
+  color: var(--color-success);
+  font-size: 0.875rem;
+}
+
+.vazio {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Telas maiores: formulário em linha */
+@media (min-width: 768px) {
+  .form {
+    flex-direction: row;
+  }
+
+  .campo {
+    flex: 1;
+  }
+}
