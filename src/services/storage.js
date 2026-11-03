@@ -40,9 +40,6 @@ function salvar(chave, valor) {
 
 // ---------- Início ----------
 
-// Chame uma vez, no main.jsx, antes de o app abrir.
-// Copia o cardápio (seed) para o Local Storage se ainda não estiver lá
-// ou se a versão do seed mudou. Pedidos e carrinho NUNCA são apagados aqui.
 export function iniciarDados() {
   if (ler("seedVersao", null) === SEED_VERSAO) return;
   salvar(COLECOES.UNIDADES, unidades);
@@ -53,7 +50,7 @@ export function iniciarDados() {
   salvar("seedVersao", SEED_VERSAO);
 }
 
-// Apaga tudo que é do nosso app e recarrega o seed (bom para testes)
+
 export function resetarTudo() {
   for (let i = localStorage.length - 1; i >= 0; i--) {
     const chave = localStorage.key(i);
@@ -79,7 +76,7 @@ export function buscarPorId(colecao, id) {
   return listar(colecao).find((item) => item.id === id);
 }
 
-// Cria ou atualiza. Se o item não tem id, cria um novo. Devolve o item salvo.
+// Salva um item (novo ou existente) se for novo cria a id,se for existente substitui o item antigo. Retorna o item salvo (com id)
 export function salvarItem(colecao, item) {
   const lista = listar(colecao);
   const itemSalvo = item.id ? item : { ...item, id: gerarId() };
