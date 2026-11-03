@@ -65,3 +65,8 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-primary-dark);
 }
+
+.erroCarrinho {
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
