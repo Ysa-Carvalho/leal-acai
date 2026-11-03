@@ -1,6 +1,15 @@
 import { useState } from "react";
 import Input from "../../components/atoms/Input/Input";
 import Button from "../../components/atoms/Button/Button";
+import {
+  getCarrinho,
+  salvarCarrinho,
+  getUnidadeSelecionada,
+  listar,
+  gerarId,
+  COLECOES,
+} from "../../services/storage";
+import { detalharItem, formatarPreco } from "../../utils/carrinho";
 import styles from "./FinalizarPedido.module.css";
 
 export default function FinalizarPedido() {
@@ -8,6 +17,42 @@ export default function FinalizarPedido() {
   const [whatsapp, setWhatsapp] = useState("");
   const [cep, setCep] = useState("");
   const [erros, setErros] = useState({});
+  const [carrinho, setCarrinho] = useState(() => getCarrinho());
+
+  const itens = carrinho.map(detalharItem).filter(Boolean);
+  const total = itens.reduce((soma, item) => soma + item.subtotal, 0);
+
+  // TEMPORÁRIO: apagar quando o cardápio do Wallace preencher o carrinho
+  function adicionarItemTeste() {
+    const unidadeId = getUnidadeSelecionada();
+    const produtos = listar(COLECOES.PRODUTOS);
+    const produto =
+      produtos.find((p) => p.unidadeId === unidadeId) ?? produtos[0];
+
+    const creme = listar(COLECOES.OPCOES)
+      .filter(
+        (o) => o.unidadeId === produto.unidadeId && o.grupoId === "cremes",
+      )
+      .slice(0, 1);
+
+    const novo = {
+      idItem: gerarId(),
+      produtoId: produto.id,
+      tamanhoId: produto.tamanhos[0].id,
+      escolhas: {
+        cremes: creme.map((o) => o.id),
+        acompanhamentos: [],
+        frutas: [],
+        coberturas: [],
+      },
+      quantidade: 1,
+      observacao: "",
+    };
+
+    const novoCarrinho = [...carrinho, novo];
+    salvarCarrinho(novoCarrinho);
+    setCarrinho(novoCarrinho);
+  }
 
   function validar() {
     const novosErros = {};
@@ -31,7 +76,7 @@ export default function FinalizarPedido() {
   function enviar(evento) {
     evento.preventDefault();
     if (!validar()) return;
-    console.log("Dados ok:", { nome, whatsapp, cep });
+    console.log("Dados ok:", { nome, whatsapp, cep, itens, total });
   }
 
   return (
@@ -66,6 +111,42 @@ export default function FinalizarPedido() {
           onChange={(e) => setCep(e.target.value)}
           error={erros.cep}
         />
+
+        <section className={styles.resumo}>
+          <h2 className={styles.resumoTitulo}>Seu pedido</h2>
+
+          {itens.length === 0 && (
+            <p className={styles.vazio}>Seu carrinho está vazio.</p>
+          )}
+
+          {itens.map((item) => (
+            <div key={item.idItem} className={styles.item}>
+              <div>
+                <strong>
+                  {item.quantidade}x {item.nomeProduto} {item.nomeTamanho}
+                </strong>
+                {item.escolhas.length > 0 && (
+                  <p className={styles.escolhas}>{item.escolhas.join(", ")}</p>
+                )}
+              </div>
+              <span>{formatarPreco(item.subtotal)}</span>
+            </div>
+          ))}
+
+          <div className={styles.total}>
+            <span>Total</span>
+            <strong>{formatarPreco(total)}</strong>
+          </div>
+        </section>
+
+        <Button
+          type="button"
+          variant="secondary"
+          fullWidth
+          onClick={adicionarItemTeste}
+        >
+          [TESTE] Adicionar item de mentira
+        </Button>
 
         <Button type="submit" fullWidth>
           Continuar
