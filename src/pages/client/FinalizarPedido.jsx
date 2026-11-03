@@ -1,30 +1,38 @@
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import Input from "../../components/atoms/Input/Input";
 import Button from "../../components/atoms/Button/Button";
 import {
   getCarrinho,
   salvarCarrinho,
-  getUnidadeSelecionada,
+  limparCarrinho,
+  salvarItem,
+  buscarPorId,
   listar,
   gerarId,
   COLECOES,
 } from "../../services/storage";
+import { STATUS_PEDIDO } from "../../data/modelos";
 import { detalharItem, formatarPreco } from "../../utils/carrinho";
+import { montarMensagem, montarLinkWhatsapp } from "../../utils/whatsapp";
 import styles from "./FinalizarPedido.module.css";
 
 export default function FinalizarPedido() {
+  const { unidadeId } = useOutletContext();
+
   const [nome, setNome] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [cep, setCep] = useState("");
   const [erros, setErros] = useState({});
   const [carrinho, setCarrinho] = useState(() => getCarrinho());
+  const [pedidoSalvo, setPedidoSalvo] = useState(null);
+  const [linkWhatsapp, setLinkWhatsapp] = useState("");
 
   const itens = carrinho.map(detalharItem).filter(Boolean);
   const total = itens.reduce((soma, item) => soma + item.subtotal, 0);
 
   // TEMPORÁRIO: apagar quando o cardápio do Wallace preencher o carrinho
   function adicionarItemTeste() {
-    const unidadeId = getUnidadeSelecionada();
     const produtos = listar(COLECOES.PRODUTOS);
     const produto =
       produtos.find((p) => p.unidadeId === unidadeId) ?? produtos[0];
@@ -68,15 +76,72 @@ export default function FinalizarPedido() {
     if (cepNumeros.length !== 8) {
       novosErros.cep = "O CEP tem 8 números";
     }
+    if (itens.length === 0) {
+      novosErros.carrinho = "Adicione pelo menos um item ao carrinho";
+    }
 
     setErros(novosErros);
     return Object.keys(novosErros).length === 0;
   }
 
+  function abrirWhatsapp(link) {
+    window.open(link, "_blank");
+  }
+
   function enviar(evento) {
     evento.preventDefault();
     if (!validar()) return;
-    console.log("Dados ok:", { nome, whatsapp, cep, itens, total });
+
+    // "Foto" do pedido: guarda nomes e preços da hora da compra
+    const pedido = salvarItem(COLECOES.PEDIDOS, {
+      unidadeId,
+      cliente: {
+        nome: nome.trim(),
+        whatsapp: whatsapp.replace(/\D/g, ""),
+        cep: cep.replace(/\D/g, ""),
+      },
+      itens: itens.map((item) => ({
+        nomeProduto: item.nomeProduto,
+        nomeTamanho: item.nomeTamanho,
+        escolhas: item.escolhas,
+        quantidade: item.quantidade,
+        precoUnitario: item.precoUnitario,
+      })),
+      total,
+      status: STATUS_PEDIDO.NOVO,
+      criadoEm: new Date().toISOString(),
+    });
+
+    // Monta a mensagem e o link do WhatsApp da unidade
+    const unidade = buscarPorId(COLECOES.UNIDADES, unidadeId);
+    const link = montarLinkWhatsapp(unidade.whatsapp, montarMensagem(pedido));
+
+    limparCarrinho();
+    setCarrinho([]);
+    setPedidoSalvo(pedido);
+    setLinkWhatsapp(link);
+    abrirWhatsapp(link);
+  }
+
+  if (pedidoSalvo) {
+    return (
+      <main className={styles.pagina}>
+        <section className={styles.cartao}>
+          <h1 className={styles.titulo}>Pedido salvo!</h1>
+          <p className={styles.subtitulo}>Número: {pedidoSalvo.id}</p>
+          <p className={styles.subtitulo}>
+            Total: {formatarPreco(pedidoSalvo.total)}
+          </p>
+          <p className={styles.subtitulo}>
+            Seu pedido só chega na loja depois que você enviar a mensagem pelo
+            WhatsApp.
+          </p>
+          <Button fullWidth onClick={() => abrirWhatsapp(linkWhatsapp)}>
+            Enviar pelo WhatsApp
+          </Button>
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -137,6 +202,10 @@ export default function FinalizarPedido() {
             <span>Total</span>
             <strong>{formatarPreco(total)}</strong>
           </div>
+
+          {erros.carrinho && (
+            <span className={styles.erroCarrinho}>{erros.carrinho}</span>
+          )}
         </section>
 
         <Button
