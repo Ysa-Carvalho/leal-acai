@@ -7,12 +7,14 @@ import {
   salvarCarrinho,
   limparCarrinho,
   salvarItem,
+  buscarPorId,
   listar,
   gerarId,
   COLECOES,
 } from "../../services/storage";
 import { STATUS_PEDIDO } from "../../data/modelos";
 import { detalharItem, formatarPreco } from "../../utils/carrinho";
+import { montarMensagem, montarLinkWhatsapp } from "../../utils/whatsapp";
 import styles from "./FinalizarPedido.module.css";
 
 export default function FinalizarPedido() {
@@ -24,6 +26,7 @@ export default function FinalizarPedido() {
   const [erros, setErros] = useState({});
   const [carrinho, setCarrinho] = useState(() => getCarrinho());
   const [pedidoSalvo, setPedidoSalvo] = useState(null);
+  const [linkWhatsapp, setLinkWhatsapp] = useState("");
 
   const itens = carrinho.map(detalharItem).filter(Boolean);
   const total = itens.reduce((soma, item) => soma + item.subtotal, 0);
@@ -81,6 +84,10 @@ export default function FinalizarPedido() {
     return Object.keys(novosErros).length === 0;
   }
 
+  function abrirWhatsapp(link) {
+    window.open(link, "_blank");
+  }
+
   function enviar(evento) {
     evento.preventDefault();
     if (!validar()) return;
@@ -105,9 +112,15 @@ export default function FinalizarPedido() {
       criadoEm: new Date().toISOString(),
     });
 
+    // Monta a mensagem e o link do WhatsApp da unidade
+    const unidade = buscarPorId(COLECOES.UNIDADES, unidadeId);
+    const link = montarLinkWhatsapp(unidade.whatsapp, montarMensagem(pedido));
+
     limparCarrinho();
     setCarrinho([]);
     setPedidoSalvo(pedido);
+    setLinkWhatsapp(link);
+    abrirWhatsapp(link);
   }
 
   if (pedidoSalvo) {
@@ -120,8 +133,12 @@ export default function FinalizarPedido() {
             Total: {formatarPreco(pedidoSalvo.total)}
           </p>
           <p className={styles.subtitulo}>
-            Na próxima parte, vamos enviar pelo WhatsApp.
+            Seu pedido só chega na loja depois que você enviar a mensagem pelo
+            WhatsApp.
           </p>
+          <Button fullWidth onClick={() => abrirWhatsapp(linkWhatsapp)}>
+            Enviar pelo WhatsApp
+          </Button>
         </section>
       </main>
     );
