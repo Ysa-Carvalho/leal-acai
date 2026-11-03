@@ -1,3 +1,157 @@
+import { useState } from "react";
+import Input from "../../components/atoms/Input/Input";
+import Button from "../../components/atoms/Button/Button";
+import {
+  getCarrinho,
+  salvarCarrinho,
+  getUnidadeSelecionada,
+  listar,
+  gerarId,
+  COLECOES,
+} from "../../services/storage";
+import { detalharItem, formatarPreco } from "../../utils/carrinho";
+import styles from "./FinalizarPedido.module.css";
+
 export default function FinalizarPedido() {
-  return <h1>FinalizarPedido</h1>
+  const [nome, setNome] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [cep, setCep] = useState("");
+  const [erros, setErros] = useState({});
+  const [carrinho, setCarrinho] = useState(() => getCarrinho());
+
+  const itens = carrinho.map(detalharItem).filter(Boolean);
+  const total = itens.reduce((soma, item) => soma + item.subtotal, 0);
+
+  // TEMPORÁRIO: apagar quando o cardápio do Wallace preencher o carrinho
+  function adicionarItemTeste() {
+    const unidadeId = getUnidadeSelecionada();
+    const produtos = listar(COLECOES.PRODUTOS);
+    const produto =
+      produtos.find((p) => p.unidadeId === unidadeId) ?? produtos[0];
+
+    const creme = listar(COLECOES.OPCOES)
+      .filter(
+        (o) => o.unidadeId === produto.unidadeId && o.grupoId === "cremes",
+      )
+      .slice(0, 1);
+
+    const novo = {
+      idItem: gerarId(),
+      produtoId: produto.id,
+      tamanhoId: produto.tamanhos[0].id,
+      escolhas: {
+        cremes: creme.map((o) => o.id),
+        acompanhamentos: [],
+        frutas: [],
+        coberturas: [],
+      },
+      quantidade: 1,
+      observacao: "",
+    };
+
+    const novoCarrinho = [...carrinho, novo];
+    salvarCarrinho(novoCarrinho);
+    setCarrinho(novoCarrinho);
+  }
+
+  function validar() {
+    const novosErros = {};
+    const whatsappNumeros = whatsapp.replace(/\D/g, "");
+    const cepNumeros = cep.replace(/\D/g, "");
+
+    if (nome.trim() === "") {
+      novosErros.nome = "Digite seu nome";
+    }
+    if (whatsappNumeros.length < 10 || whatsappNumeros.length > 11) {
+      novosErros.whatsapp = "Digite o DDD e o número";
+    }
+    if (cepNumeros.length !== 8) {
+      novosErros.cep = "O CEP tem 8 números";
+    }
+
+    setErros(novosErros);
+    return Object.keys(novosErros).length === 0;
+  }
+
+  function enviar(evento) {
+    evento.preventDefault();
+    if (!validar()) return;
+    console.log("Dados ok:", { nome, whatsapp, cep, itens, total });
+  }
+
+  return (
+    <main className={styles.pagina}>
+      <form className={styles.cartao} onSubmit={enviar} noValidate>
+        <h1 className={styles.titulo}>Finalizar pedido</h1>
+        <p className={styles.subtitulo}>Conta pra gente quem você é</p>
+
+        <Input
+          id="nome"
+          label="Nome"
+          placeholder="Seu nome"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          error={erros.nome}
+        />
+        <Input
+          id="whatsapp"
+          label="WhatsApp"
+          placeholder="(11) 91234-5678"
+          inputMode="tel"
+          value={whatsapp}
+          onChange={(e) => setWhatsapp(e.target.value)}
+          error={erros.whatsapp}
+        />
+        <Input
+          id="cep"
+          label="CEP"
+          placeholder="00000-000"
+          inputMode="numeric"
+          value={cep}
+          onChange={(e) => setCep(e.target.value)}
+          error={erros.cep}
+        />
+
+        <section className={styles.resumo}>
+          <h2 className={styles.resumoTitulo}>Seu pedido</h2>
+
+          {itens.length === 0 && (
+            <p className={styles.vazio}>Seu carrinho está vazio.</p>
+          )}
+
+          {itens.map((item) => (
+            <div key={item.idItem} className={styles.item}>
+              <div>
+                <strong>
+                  {item.quantidade}x {item.nomeProduto} {item.nomeTamanho}
+                </strong>
+                {item.escolhas.length > 0 && (
+                  <p className={styles.escolhas}>{item.escolhas.join(", ")}</p>
+                )}
+              </div>
+              <span>{formatarPreco(item.subtotal)}</span>
+            </div>
+          ))}
+
+          <div className={styles.total}>
+            <span>Total</span>
+            <strong>{formatarPreco(total)}</strong>
+          </div>
+        </section>
+
+        <Button
+          type="button"
+          variant="secondary"
+          fullWidth
+          onClick={adicionarItemTeste}
+        >
+          [TESTE] Adicionar item de mentira
+        </Button>
+
+        <Button type="submit" fullWidth>
+          Continuar
+        </Button>
+      </form>
+    </main>
+  );
 }

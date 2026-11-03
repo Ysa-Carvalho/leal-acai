@@ -1,9 +1,8 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import ClientTemplate from "./templates/ClientTemplate";
 import AdminTemplate from "./templates/AdminTemplate";
 
-import EscolherUnidade from "./pages/client/EscolherUnidade";
 import Cardapio from "./pages/client/Cardapio";
 import Produto from "./pages/client/Produto";
 import Carrinho from "./pages/client/Carrinho";
@@ -19,8 +18,8 @@ export default function App() {
   return (
     <Routes>
       <Route element={<ClientTemplate />}>
-        <Route path="/" element={<EscolherUnidade />} />
-        <Route path="/cardapio" element={<Cardapio />} />
+        <Route path="/" element={<Cardapio />} />
+        <Route path="/cardapio" element={<Navigate to="/" replace />} />
         <Route path="/produto/:id" element={<Produto />} />
         <Route path="/carrinho" element={<Carrinho />} />
         <Route path="/finalizar-pedido" element={<FinalizarPedido />} />
