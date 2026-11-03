@@ -122,3 +122,5 @@ export function salvarCarrinho(itens) {
 export function limparCarrinho() {
   salvar("carrinho", []);
 }
+ 
+

@@ -1,0 +1,205 @@
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) 100px; /* space for fixed bottom */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+}
+.error { color: var(--color-error); }
+
+.imagemWrapper {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-surface-alt);
+}
+.imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header {
+  text-align: center;
+}
+.nome {
+  margin: 0 0 var(--space-1);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.descricao {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.fieldset {
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+.contador {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface-alt);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+/* Tamanhos */
+.tamanhosGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+.tamanhoOption {
+  position: relative;
+  border: 2px solid var(--color-surface-alt);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--color-surface);
+}
+.tamanhoOption:hover { border-color: var(--color-primary-light); }
+.tamanhoOption.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+.tamanhoRadio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.tamanhoInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--space-1);
+}
+.tamanhoNome {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.tamanhoPreco {
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: 1.125rem;
+}
+.tamanhoLimites {
+  font-size: 0.625rem;
+  color: var(--color-text-muted);
+}
+
+/* Opções */
+.opcoesGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+@media (max-width: 400px) {
+  .opcoesGrid { grid-template-columns: 1fr; }
+}
+
+.opcaoOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.opcaoOption:hover:not(.disabled) { border-color: var(--color-primary-light); }
+.opcaoOption.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+.opcaoOption.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.opcaoCheckbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+.opcaoNome {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.limiteInfo {
+  margin: var(--space-2) 0 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-surface-alt);
+  margin-top: var(--space-2);
+}
+
+.quantidade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 200px;
+  margin: 0 auto;
+}
+.qtdLabel {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+.qtdControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.qtdValue {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text);
+  min-width: 2ch;
+  text-align: center;
+}
+
+.btnAdd {
+  padding: var(--space-3) var(--space-5);
+  font-size: 1rem;
+  font-weight: 700;
+}
