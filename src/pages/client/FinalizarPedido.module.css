@@ -70,3 +70,16 @@
   color: var(--color-error);
   font-size: 0.9rem;
 }
+
+.avisoCep {
+  margin-top: calc(var(--space-2) * -1);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-3);
+}
