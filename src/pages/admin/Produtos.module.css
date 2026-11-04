@@ -1,139 +1,482 @@
- .container {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: var(--space-4) var(--space-4) 100px;
+/**
+ * Estilos da lista de produtos (admin) — mesma linguagem visual do cardápio do cliente.
+ * Tokens: --color-bg, --color-surface, --color-surface-alt, --color-input,
+ * --color-primary, --color-primary-dark, --color-primary-light,
+ * --color-text, --color-text-muted, --color-text-on-primary,
+ * --color-success, --color-error, --color-accent,
+ * --radius-sm, --radius-md, --radius-lg, --radius-full,
+ * --space-1 a --space-8, --font-main
+ */
+
+/* Container principal: max-width 720px centralizado, padding inferior pro dock mobile */
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) 100px;
+  font-family: var(--font-main);
+  color: var(--color-text);
+}
+
+/* ===== CABEÇALHO: título + botão "Novo Produto" ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.tituloPagina {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* ===== BOTÕES BASE (mínimo 44px altura no mobile) ===== */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.botao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Primário: degradê roxo (primary → primary-dark) */
+.botaoPrimario {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--color-text-on-primary);
+  border: none;
+}
+.botaoPrimario:hover { opacity: 0.9; }
+.botaoPrimario:active { opacity: 0.7; }
+
+/* Secundário: outline surface-alt */
+.botaoSecundario {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid transparent;
+}
+.botaoSecundario:hover {
+  background: var(--color-primary-dark);
+  color: var(--color-text);
+}
+
+/* Perigo: outline vermelho (error) */
+.botaoPerigo {
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+.botaoPerigo:hover {
+  background: var(--color-error);
+  color: var(--color-text); /* ou --color-text-on-error se tiver */
+}
+.botaoPerigo:active { opacity: 0.7; }
+
+/* ===== CAMPO DE BUSCA ===== */
+.buscaWrap {
+  margin-bottom: var(--space-3);
+}
+
+.busca {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-input);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+.busca::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+.busca:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+/* ===== FILTROS (CHIPS DE CATEGORIA) ===== */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-surface-alt);
+}
+
+.chip {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-text);
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+/* Chip ativo: primary cheio, texto branco */
+.chipAtivo {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+/* Chip inativo: fundo surface, borda primary, texto negrito */
+.chip:not(.chipAtivo) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+}
+.chip:not(.chipAtivo):hover {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary-light);
+}
+
+/* ===== ABAS DE UNIDADE (Beira Rio / Siqueira) ===== */
+.abas {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-surface-alt);
+  padding-bottom: var(--space-2);
+}
+
+.aba {
+  flex: 1;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.aba:hover {
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+}
+.abaAtiva {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+/* ===== LISTA DE CARTÕES ===== */
+.lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Estado vazio */
+.vazio {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+/* ===== CARTÃO DE PRODUTO ===== */
+.cartao {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.cartao:hover {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Imagem quadrada 100x100, alinhada ao topo */
+.imagemWrap {
+  width: 100px;
+  height: 100px;
+  min-width: 100px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imagemPlaceholder {
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--space-2);
+  line-height: 1.3;
+}
+
+/* Conteúdo do cartão (direita da imagem) */
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Topo: título + preço */
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.titulo {
+  font-size: 1.125rem; /* ~18px */
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+  line-height: 1.3;
+  flex: 1;
+  min-width: 0;
+}
+
+.preco {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-success);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Descrição */
+.descricao {
+  font-size: 0.75rem; /* 12px */
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Box "Incluso neste Açaí:" */
+.incluso {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-surface-alt);
+}
+
+.inclusoTitulo {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  margin-bottom: var(--space-1);
+}
+
+.inclusoLista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: 0.75rem;
+  color: var(--color-text);
+}
+
+.inclusoItem {
+  position: relative;
+  padding-left: var(--space-3);
+}
+.inclusoItem::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* Área de ações (botões) */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-surface-alt);
+}
+
+/* ===== TOGGLE DISPONÍVEL/PAUSADO ===== */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle:hover { background: var(--color-primary-dark); }
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggleThumb {
+  width: 36px;
+  height: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-full);
+  position: relative;
+  transition: background 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+.toggleThumb::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: var(--color-text-muted);
+  border-radius: 50%;
+  transition: transform 0.2s, background 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Toggle ativo (Disponível) */
+.toggleAtivo .toggleThumb {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.toggleAtivo .toggleThumb::after {
+  transform: translateX(16px);
+  background: var(--color-text-on-primary);
+}
+
+.toggleLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition: color 0.2s;
+}
+.toggleAtivo .toggleLabel {
+  color: var(--color-primary);
+}
+
+/* ===== TOAST DE FEEDBACK ===== */
+.toast {
+  position: fixed;
+  bottom: 90px; /* acima do dock mobile */
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  max-width: calc(100% - var(--space-4) * 2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  animation: toastIn 0.2s ease-out;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ===== RESPONSIVO ===== */
+@media (max-width: 480px) {
+  .container {
+    padding: var(--space-3) var(--space-3) 100px;
   }
 
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--space-4);
-  }
-
-  .title {
+  .tituloPagina {
     font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-text);
-    margin: 0;
   }
 
-  .btnAdd {
-    padding: var(--space-2) var(--space-4);
-    background: var(--color-primary);
-    color: var(--color-text-on-primary);
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.875rem;
-    transition: opacity 0.2s;
-  }
-  .btnAdd:hover { opacity: 0.9; }
-
-  .tabs {
-    display: flex;
+  .cartao {
+    grid-template-columns: 80px 1fr;
     gap: var(--space-2);
-    margin-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-surface-alt);
-    padding-bottom: var(--space-2);
-  }
-
-  .tab {
-    flex: 1;
     padding: var(--space-2);
-    background: transparent;
-    border: none;
-    border-radius: var(--radius-md);
-    color: var(--color-text-muted);
-    font-weight: 600;
-    font-size: 0.875rem;
-    cursor: pointer;
-    transition: color 0.2s, background 0.2s;
-  }
-  .tab:hover { color: var(--color-text); background: var(--color-surface-alt); }
-  .active {
-    color: var(--color-primary);
-    background: var(--color-primary-light);
   }
 
-  .list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
+  .imagemWrap {
+    width: 80px;
+    height: 80px;
+    min-width: 80px;
+  }
+
+  .acoes {
     flex-direction: column;
-    gap: var(--space-3);
   }
-
-  .item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--color-surface-alt);
-    border-radius: var(--radius-lg);
-    gap: var(--space-3);
-    flex-wrap: wrap;
+  .acoes .botao {
+    width: 100%;
+    justify-content: center;
   }
-
-  .info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0;
-  }
-
-  .meta {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
-
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-shrink: 0;
-  }
-
   .toggle {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    cursor: pointer;
+    width: 100%;
+    justify-content: center;
   }
-  .toggle input { width: 16px; height: 16px; accent-color: var(--color-primary); }
+}
 
-  .btnEdit {
-    padding: var(--space-1) var(--space-3);
-    background: var(--color-surface-alt);
-    color: var(--color-text);
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    font-size: 0.75rem;
-    font-weight: 600;
-    transition: background 0.2s;
+@media (min-width: 720px) {
+  .container {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
   }
-  .btnEdit:hover { background: var(--color-primary-dark); color: var(--color-text); }
-
-  .btnDelete {
-    padding: var(--space-1) var(--space-3);
-    background: transparent;
-    color: var(--color-error);
-    border: 1px solid var(--color-error);
-    border-radius: var(--radius-md);
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
-  }
-  .btnDelete:hover { background: var(--color-error); color: var(--color-text-on-error); }
-  .btnDelete.deleting { opacity: 0.5; cursor: wait; }
-
-  .empty {
-    text-align: center;
-    padding: var(--space-8);
-    color: var(--color-text-muted);
-  }
+}

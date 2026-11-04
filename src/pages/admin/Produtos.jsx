@@ -1,84 +1,273 @@
-import { useState, useEffect } from 'react'
-  import { Link } from 'react-router-dom'
-  import {
-    listar,
-    buscarPorId,
-    removerItem,
-    salvarItem,
-    COLECOES
-  } from '../../services/storage'
-  import styles from './Produtos.module.css'
+/**
+ * Tela de lista de produtos (admin).
+ * Visual igual ao cardápio do cliente: cartões com imagem, descrição, preço, "Incluso" e ações.
+ * - Busca por nome
+ * - Filtro por categoria (chips)
+ * - Abas por unidade (Beira Rio / Siqueira)
+ * - Ações: Editar (outline), Excluir (outline vermelho), Toggle disponível/pausado
+ * - Mobile-first: botões/chips mínimos 44px, max-width 720px centralizado
+ * - Só variáveis do tokens.css
+ */
+import { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  listar,
+  removerItem,
+  salvarItem,
+  COLECOES,
+} from '../../services/storage'
+import styles from './Produtos.module.css'
 
-  export default function Produtos() {
-    const [produtosByUnidade, setProdutosByUnidade] = useState({
-      'beira-rio': [],
-      'siqueira': []
-    })
-    const [activeTab, setActiveTab] = useState('beira-rio')
-    const [deletingId, setDeletingId] = useState(null)
+// Nomes amigáveis das unidades (para exibição)
+const NOMES_UNIDADE = {
+  'beira-rio': 'Beira Rio',
+  'siqueira': 'Siqueira',
+}
 
-    useEffect(() => { carregarProdutos() }, [])
+export default function Produtos() {
+  // Estado: todos os produtos (recarrega do storage)
+  const [produtos, setProdutos] = useState(() => listar(COLECOES.PRODUTOS))
+  // Estado: categorias (para montar chips de filtro)
+  const [categorias, setCategorias] = useState(() => listar(COLECOES.CATEGORIAS))
+  // Estado: termo de busca
+  const [busca, setBusca] = useState('')
+  // Estado: categoria ativa no filtro (null = "Todas")
+  const [categoriaAtiva, setCategoriaAtiva] = useState(null)
+  // Estado: aba de unidade ativa
+  const [unidadeAtiva, setUnidadeAtiva] = useState('beira-rio')
+  // Estado: ID do produto sendo excluído (para loading)
+  const [excluindoId, setExcluindoId] = useState(null)
+  // Estado: toast de feedback
+  const [toast, setToast] = useState('')
 
-    const carregarProdutos = () => {
-      const todos = listar(COLECOES.PRODUTOS)
-      setProdutosByUnidade({
-        'beira-rio': todos.filter(p => p.unidadeId === 'beira-rio'),
-        'siqueira': todos.filter(p => p.unidadeId === 'siqueira')
-      })
-    }
+  // Recarrega listas quando storage muda (outras telas podem ter alterado)
+  useEffect(() => {
+    setProdutos(listar(COLECOES.PRODUTOS))
+    setCategorias(listar(COLECOES.CATEGORIAS))
+  }, [])
 
-    const toggleAtivo = (produto) => {
-      salvarItem(COLECOES.PRODUTOS, { ...produto, ativo: !produto.ativo })
-      carregarProdutos()
-    }
+  // Produtos filtrados por unidade, busca e categoria
+  const produtosFiltrados = useMemo(() => {
+    return produtos
+      .filter((p) => p.unidadeId === unidadeAtiva)
+      .filter((p) => !busca || p.nome.toLowerCase().includes(busca.toLowerCase()))
+      .filter((p) => !categoriaAtiva || p.categoriaId === categoriaAtiva)
+  }, [produtos, unidadeAtiva, busca, categoriaAtiva])
 
-    const handleDelete = (id) => {
-      if (window.confirm('Tem certeza que deseja excluir este produto?')) {
-        removerItem(COLECOES.PRODUTOS, id)
-        carregarProdutos()
-      }
-    }
+  // Alterna ativo/pausado do produto
+  const toggleAtivo = (produto) => {
+    salvarItem(COLECOES.PRODUTOS, { ...produto, ativo: !produto.ativo })
+    setProdutos(listar(COLECOES.PRODUTOS))
+    setToast(produto.ativo ? 'Produto pausado.' : 'Produto ativado.')
+    // Limpa toast depois de 3s
+    setTimeout(() => setToast(''), 3000)
+  }
 
-    const produtos = produtosByUnidade[activeTab] || []
+  // Exclui produto com confirmação
+  const handleDelete = (id) => {
+    if (!window.confirm('Tem certeza que deseja excluir este produto?')) return
+    setExcluindoId(id)
+    removerItem(COLECOES.PRODUTOS, id)
+    setProdutos(listar(COLECOES.PRODUTOS))
+    setExcluindoId(null)
+    setToast('Produto excluído.')
+    setTimeout(() => setToast(''), 3000)
+  }
+
+  // Pega o menor preço (menor tamanho) para exibir no cartão
+  const precoMenor = (tamanhos) => {
+    if (!tamanhos?.length) return null
+    return Math.min(...tamanhos.map((t) => t.preco))
+  }
+
+  // Monta texto "Incluso" baseado nos limites do primeiro tamanho ativo
+  const inclusosTexto = (tamanhos) => {
+    const tam = tamanhos?.find((t) => t.ativo) || tamanhos?.[0]
+    if (!tam?.limites) return []
+    const l = tam.limites
+    const partes = []
+    if (l.cremes) partes.push(`${l.cremes} Creme${l.cremes > 1 ? 's' : ''}`)
+    if (l.acompanhamentos)
+      partes.push(`${l.acompanhamentos} Acompanhamento${l.acompanhamentos > 1 ? 's' : ''}`)
+    if (l.frutas) partes.push(`${l.frutas} Fruta${l.frutas > 1 ? 's' : ''}`)
+    if (l.coberturas) partes.push(`${l.coberturas} Cobertura${l.coberturas > 1 ? 's' : ''}`)
+    return partes
+  }
+
+  // Renderiza um chip de categoria
+  const ChipCategoria = ({ categoria, ativo, onClick }) =>
+    (
+      <button
+        type="button"
+        className={`${styles.chip} ${ativo ? styles.chipAtivo : ''}`}
+        onClick={onClick}
+        aria-pressed={ativo}
+      >
+        {categoria.nome}
+      </button>
+    )
+
+  // Renderiza um cartão de produto (estilo cardápio)
+  const CartaoProduto = ({ produto }) => {
+    const preco = precoMenor(produto.tamanhos)
+    const inclusos = inclusosTexto(produto.tamanhos)
+    const temImagem = produto.imagem && produto.imagem.trim()
 
     return (
-      <section className={styles.container}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Produtos</h1>
-          <Link to="/admin/produtos/novo" className={styles.btnAdd}>Novo Produto</Link>
-        </header>
-
-        <div className={styles.tabs} role="tablist">
-          <button role="tab" aria-selected={activeTab === 'beira-rio'} className={`${styles.tab} ${activeTab === 'beira-rio' ? styles.active : ''}`} onClick={() => setActiveTab('beira-rio')}>Beira Rio</button>
-          <button role="tab" aria-selected={activeTab === 'siqueira'} className={`${styles.tab} ${activeTab === 'siqueira' ? styles.active : ''}`} onClick={() => setActiveTab('siqueira')}>Siqueira</button>
+      <li key={produto.id} className={styles.cartao}>
+        {/* Imagem quadrada 100x100, alinhada ao topo */}
+        <div className={styles.imagemWrap}>
+          {temImagem ? (
+            <img
+              src={produto.imagem}
+              alt={produto.nome}
+              className={styles.imagem}
+              loading="lazy"
+            />
+          ) : (
+            <span className={styles.imagemPlaceholder}>Imagem em breve</span>
+          )}
         </div>
 
-        <ul className={styles.list}>
-          {produtos.length === 0 ? (
-            <li className={styles.empty}>Nenhum produto cadastrado nesta unidade.</li>
-          ) : (
-            produtos.map(produto => (
-              <li key={produto.id} className={styles.item}>
-                <div className={styles.info}>
-                  <strong>{produto.nome}</strong>
-                  <span className={styles.meta}>
-                    {produto.tamanhos?.[0] ? `R$ ${produto.tamanhos[0].preco.toFixed(2)}` : 'Sem preço'}
-                    {' | '}
-                    {produto.tamanhos?.length || 0} tamanho(s)
-                  </span>
-                </div>
-                <div className={styles.actions}>
-                  <label className={styles.toggle}>
-                    <input type="checkbox" checked={produto.ativo} onChange={() => toggleAtivo(produto)} />
-                    <span className={styles.toggleLabel}>{produto.ativo ? 'Ativo' : 'Pausado'}</span>
-                  </label>
-                  <Link to={`/admin/produtos/${produto.id}/editar`} className={styles.btnEdit}>Editar</Link>
-                  <button className={`${styles.btnDelete} ${deletingId === produto.id ? styles.deleting : ''}`} onClick={() => handleDelete(produto.id)} disabled={!!deletingId}>Excluir</button>
-                </div>
-              </li>
-            ))
+        {/* Conteúdo do cartão */}
+        <div className={styles.conteudo}>
+          {/* Título + preço */}
+          <div className={styles.topo}>
+            <h3 className={styles.titulo}>{produto.nome}</h3>
+            {preco !== null && (
+              <span className={styles.preco}>R$ {preco.toFixed(2).replace('.', ',')}</span>
+            )}
+          </div>
+
+          {/* Descrição */}
+          {produto.descricao && (
+            <p className={styles.descricao}>{produto.descricao}</p>
           )}
-        </ul>
-      </section>
+
+          {/* Box "Incluso neste Açaí:" */}
+          {inclusos.length > 0 && (
+            <div className={styles.incluso}>
+              <span className={styles.inclusoTitulo}>Incluso neste Açaí:</span>
+              <ul className={styles.inclusoLista}>
+                {inclusos.map((item, i) => (
+                  <li key={i} className={styles.inclusoItem}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Ações: Editar | Excluir | Toggle */}
+          <div className={styles.acoes}>
+            <Link
+              to={`/admin/produtos/${produto.id}/editar`}
+              className={`${styles.botao} ${styles.botaoSecundario}`}
+            >
+              Editar
+            </Link>
+            <button
+              type="button"
+              className={`${styles.botao} ${styles.botaoPerigo}`}
+              onClick={() => handleDelete(produto.id)}
+              disabled={excluindoId === produto.id}
+            >
+              {excluindoId === produto.id ? 'Excluindo…' : 'Excluir'}
+            </button>
+            <label className={`${styles.toggle} ${produto.ativo ? styles.toggleAtivo : ''}`}>
+              <input
+                type="checkbox"
+                checked={produto.ativo}
+                onChange={() => toggleAtivo(produto)}
+              />
+              <span className={styles.toggleThumb}></span>
+              <span className={styles.toggleLabel}>
+                {produto.ativo ? 'Disponível' : 'Pausado'}
+              </span>
+            </label>
+          </div>
+        </div>
+      </li>
     )
   }
+
+  return (
+    <section className={styles.container}>
+      {/* Cabeçalho da página: título + botão novo */}
+      <header className={styles.header}>
+        <h1 className={styles.tituloPagina}>Produtos</h1>
+        <Link to="/admin/produtos/novo" className={`${styles.botao} ${styles.botaoPrimario}`}>
+          Novo Produto
+        </Link>
+      </header>
+
+      {/* Campo de busca */}
+      <div className={styles.buscaWrap}>
+        <input
+          type="search"
+          className={styles.busca}
+          placeholder="Pesquisar produto…"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          aria-label="Pesquisar produto"
+        />
+      </div>
+
+      {/* Filtros por categoria (chips) */}
+      {categorias.length > 0 && (
+        <div className={styles.filtros} role="group" aria-label="Filtrar por categoria">
+          <ChipCategoria
+            categoria={{ nome: 'Todas', id: null }}
+            ativo={categoriaAtiva === null}
+            onClick={() => setCategoriaAtiva(null)}
+          />
+          {categorias
+            .filter((c) => c.ativa !== false)
+            .map((cat) => (
+              <ChipCategoria
+                key={cat.id}
+                categoria={cat}
+                ativo={categoriaAtiva === cat.id}
+                onClick={() => setCategoriaAtiva(categoriaAtiva === cat.id ? null : cat.id)}
+              />
+            ))}
+        </div>
+      )}
+
+      {/* Abas de unidade (Beira Rio / Siqueira) */}
+      <div className={styles.abas} role="tablist">
+        {Object.entries(NOMES_UNIDADE).map(([id, nome]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={unidadeAtiva === id}
+            className={`${styles.aba} ${unidadeAtiva === id ? styles.abaAtiva : ''}`}
+            onClick={() => setUnidadeAtiva(id)}
+          >
+            {nome}
+          </button>
+        ))}
+      </div>
+
+      {/* Lista de cartões */}
+      <ul className={styles.lista} role="list">
+        {produtosFiltrados.length === 0 ? (
+          <li className={styles.vazio}>
+            {busca || categoriaAtiva
+              ? 'Nenhum produto encontrado com esse filtro.'
+              : 'Nenhum produto cadastrado nesta unidade.'}
+          </li>
+        ) : (
+          produtosFiltrados.map((produto) => <CartaoProduto key={produto.id} produto={produto} />)
+        )}
+      </ul>
+
+      {/* Toast de feedback */}
+      {toast && (
+        <div className={styles.toast} role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
+    </section>
+  )
+}

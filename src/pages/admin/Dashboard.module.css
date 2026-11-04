@@ -1,20 +1,56 @@
 /* Estilo do Dashboard. Mobile-first: o padrão é celular. */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
 .titulo {
   margin: 0 0 var(--space-1);
   font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .sub {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
-/* 2 colunas no celular */
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.secaoTitulo {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+/* Grid: 2 colunas no celular, 3 em telas médias, 4 em grandes */
 .grade {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grade {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .cartao {
@@ -25,19 +61,43 @@
   background: var(--color-surface);
   border: 1px solid var(--color-surface-alt);
   border-radius: var(--radius-md);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cartao:hover {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .rotulo {
   font-size: 0.8125rem;
   color: var(--color-text-muted);
+  line-height: 1.3;
 }
 
 .valor {
   font-size: 1.75rem;
+  font-weight: 700;
   color: var(--color-text);
+  line-height: 1.2;
 }
 
-/* Cores de destaque vindas do tokens.css */
+/* Card de destaque (métricas principais) */
+.destaque {
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-primary-light) 100%);
+  border-color: var(--color-primary);
+}
+
+.destaque .rotulo {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.destaque .valor {
+  color: var(--color-primary);
+}
+
+/* Cores de status */
 .ok {
   color: var(--color-success);
 }
@@ -46,9 +106,6 @@
   color: var(--color-error);
 }
 
-/* 3 colunas a partir de tela média */
-@media (min-width: 768px) {
-  .grade {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.aviso {
+  color: var(--color-warning);
 }
