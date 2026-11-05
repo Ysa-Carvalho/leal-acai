@@ -1,5 +1,5 @@
 /**
- * Layout do admin — topo fixo com seletor de unidade (pílula), sidebar/dock, container 720px.
+ * Layout do admin — topo fixo com seletor de unidade (pílula), sidebar desktop, menu fixo mobile (bottom), container 720px.
  * Tokens: --color-bg, --color-surface, --color-surface-alt, --color-primary, --color-primary-light,
  * --color-primary-dark, --color-text, --color-text-muted, --color-text-on-primary,
  * --color-header, --color-dock, --radius-md, --radius-full, --space-1 a --space-8, --font-main
@@ -144,11 +144,11 @@
   background: transparent; /* invisível, só captura clique */
 }
 
-/* ===== SIDEBAR DESKTOP / DOCK MOBILE ===== */
+/* ===== SIDEBAR DESKTOP (apenas telas grandes) ===== */
 .sidebar {
   width: 240px;
   flex-shrink: 0;
-  padding: calc(var(--space-8) + var(--space-4)) var(--space-4) var(--space-6); /* espaço pro topo fixo */
+  padding: calc(var(--space-4) + 60px) var(--space-4) var(--space-6); /* espaço pro topo fixo (altura header ~60px) */
   background: var(--color-surface);
   border-right: 1px solid var(--color-surface-alt);
   height: 100vh;
@@ -203,6 +203,45 @@
   box-sizing: border-box;
 }
 
+/* ===== MENU FIXO INFERIOR (mobile) ===== */
+.bottomMenu {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--color-dock);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--color-surface-alt);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+  padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+}
+
+.bottomMenuItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-main);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.bottomMenuItem:hover,
+.bottomMenuItemActive {
+  color: var(--color-primary);
+}
+.bottomMenuItemActive {
+  font-weight: 700;
+}
+
 /* ===== RESPONSIVO ===== */
 @media (max-width: 700px) {
   .layout {
@@ -221,40 +260,18 @@
     font-size: 0.8125rem;
   }
 
+  /* Sidebar DESKTOP escondida no mobile */
   .sidebar {
-    width: 100%;
-    height: auto;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    top: auto;
-    padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
-    border-right: none;
-    border-top: 1px solid var(--color-surface-alt);
-    background: var(--color-dock);
-    backdrop-filter: blur(8px);
-    z-index: 100;
-    box-sizing: border-box;
+    display: none;
   }
-  .nav {
-    flex-direction: row;
-    justify-content: space-around;
-    gap: var(--space-1);
-    overflow-x: auto;
-    padding: var(--space-1) 0;
-  }
-  .link {
-    flex: 1;
-    min-width: 0;
-    justify-content: center;
-    padding: var(--space-2) var(--space-3);
-    font-size: 0.8125rem;
-    white-space: nowrap;
+
+  /* Menu inferior visível no mobile */
+  .bottomMenu {
+    display: flex;
   }
 
   .content {
-    padding: calc(var(--space-4) + 56px) var(--space-3) calc(var(--space-8) + 80px); /* topo + dock */
+    padding: calc(var(--space-4) + 56px) var(--space-3) calc(var(--space-4) + 80px); /* topo + menu inferior */
   }
   .container {
     padding-bottom: var(--space-4);

@@ -1,13 +1,15 @@
 /**
  * Layout principal do admin.
- * Topo fixo com seletor de unidade (pílula) igual ao cardápio do cliente.
- * Sidebar desktop / dock mobile para navegação.
+ * Topo fixo com seletor de unidade (pílula) — a escolha fica em estado React (não mexe no cliente).
+ * Sidebar desktop / Menu fixo mobile (bottom) para navegação.
  * Conteúdo centralizado max-width 720px.
  * Só variáveis do tokens.css.
+ * Telas de novo/editar produto NÃO aparecem no menu inferior.
+ * Passa a unidade escolhida para as páginas via Outlet context + key (força remount na troca).
  */
 import { useState, useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { getUnidadeSelecionada, setUnidadeSelecionada, listar, COLECOES } from '../services/storage'
+import { listar, COLECOES } from '../services/storage'
 import styles from './AdminTemplate.module.css'
 
 const links = [
@@ -26,10 +28,35 @@ function linkClass({ isActive }) {
   return isActive ? `${styles.link} ${styles.active}` : styles.link
 }
 
+// Título da página baseado na rota (inclui sub-rotas de produto)
+function obterTituloPagina(pathname) {
+  if (pathname === '/admin') return 'Dashboard'
+  if (pathname.startsWith('/admin/produtos/novo')) return 'Novo produto'
+  if (pathname.startsWith('/admin/produtos/') && pathname.includes('/editar')) return 'Editar produto'
+  if (pathname.startsWith('/admin/produtos')) return 'Produtos'
+  if (pathname.startsWith('/admin/categorias')) return 'Categorias'
+  if (pathname.startsWith('/admin/configuracoes')) return 'Configurações'
+  return 'Admin'
+}
+
+// Verifica se a rota atual deve mostrar o menu inferior
+function mostrarMenuInferior(pathname) {
+  // Não mostrar nas telas de novo/editar produto
+  if (pathname.startsWith('/admin/produtos/novo')) return false
+  if (pathname.startsWith('/admin/produtos/') && pathname.includes('/editar')) return false
+  // Mostrar nas principais
+  return links.some((l) => pathname.startsWith(l.to))
+}
+
 export default function AdminTemplate() {
   const location = useLocation()
   const [unidades, setUnidades] = useState(() => listar(COLECOES.UNIDADES))
-  const [unidadeAtual, setUnidadeAtual] = useState(() => getUnidadeSelecionada() || 'beira-rio')
+  // Unidade do admin fica SÓ em estado React (não usa getUnidadeSelecionada/setUnidadeSelecionada)
+  const [unidadeAtual, setUnidadeAtual] = useState(() => {
+    const lista = listar(COLECOES.UNIDADES)
+    const ativas = lista.filter((u) => u.ativa !== false)
+    return ativas[0]?.id || 'beira-rio'
+  })
   const [menuAberto, setMenuAberto] = useState(false)
 
   // Recarrega unidades se storage mudou
@@ -37,18 +64,20 @@ export default function AdminTemplate() {
     setUnidades(listar(COLECOES.UNIDADES))
   }, [])
 
-  // Atualiza unidade selecionada no storage
+  // Troca a unidade no estado do admin e fecha o menu
   const trocarUnidade = (novaUnidade) => {
-    setUnidadeSelecionada(novaUnidade)
     setUnidadeAtual(novaUnidade)
     setMenuAberto(false)
   }
 
-  // Título da página baseado na rota
-  const tituloPagina = links.find((l) => location.pathname.startsWith(l.to))?.label || 'Admin'
+  // Título da página dinâmico vindo da rota
+  const tituloPagina = obterTituloPagina(location.pathname)
 
   // Unidades ativas para o seletor
   const unidadesAtivas = unidades.filter((u) => u.ativa !== false)
+
+  // Verifica se deve mostrar o menu inferior
+  const showBottomMenu = mostrarMenuInferior(location.pathname)
 
   return (
     <div className={styles.layout}>
@@ -96,7 +125,7 @@ export default function AdminTemplate() {
         aria-hidden="true"
       />
 
-      {/* Sidebar desktop / Dock mobile */}
+      {/* Sidebar desktop (apenas telas grandes) */}
       <aside className={styles.sidebar} aria-label="Navegação admin">
         <nav className={styles.nav}>
           {links.map((item) => (
@@ -115,9 +144,26 @@ export default function AdminTemplate() {
       {/* Conteúdo principal: max-width 720px centralizado */}
       <main className={styles.content}>
         <div className={styles.container}>
-          <Outlet />
+          {/* key=unidadeAtual força remount das páginas filhas ao trocar a unidade */}
+          <Outlet key={unidadeAtual} context={{ unidadeId: unidadeAtual }} />
         </div>
       </main>
+
+      {/* Menu fixo inferior (mobile) - 4 itens, não aparece em novo/editar produto */}
+      {showBottomMenu && (
+        <nav className={styles.bottomMenu} aria-label="Navegação principal">
+          {links.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `${styles.bottomMenuItem} ${isActive ? styles.bottomMenuItemActive : ''}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </div>
   )
 }

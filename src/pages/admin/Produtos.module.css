@@ -187,8 +187,8 @@
   background: var(--color-surface-alt);
 }
 .abaAtiva {
-  color: var(--color-primary);
-  background: var(--color-primary-light);
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
 }
 
 /* ===== LISTA DE CARTÕES ===== */
@@ -394,14 +394,14 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-/* Toggle ativo (Disponível) */
+/* Toggle ativo (Disponível) - usa verde success */
 .toggleAtivo .toggleThumb {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--color-success);
+  border-color: var(--color-success);
 }
 .toggleAtivo .toggleThumb::after {
   transform: translateX(16px);
-  background: var(--color-text-on-primary);
+  background: var(--color-text);
 }
 
 .toggleLabel {
@@ -411,7 +411,28 @@
   transition: color 0.2s;
 }
 .toggleAtivo .toggleLabel {
+  color: var(--color-success);
+}
+
+/* ===== CHIPS DE TAMANHO ===== */
+.tamanhosChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.tamanhoChip {
+  min-height: 28px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-size: 0.6875rem;
+  font-weight: 700;
   color: var(--color-primary);
+  white-space: nowrap;
 }
 
 /* ===== TOAST DE FEEDBACK ===== */

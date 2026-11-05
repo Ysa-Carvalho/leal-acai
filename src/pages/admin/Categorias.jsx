@@ -1,25 +1,32 @@
-// Tela de Categorias do admin.
-// Junta categorias e grupos (cremes, frutas...) numa lista só, como no briefing.
-// Todo acesso a dados passa pelo storage.js (nunca localStorage direto).
-// Escrito com createElement (sem tags) para não quebrar ao copiar e colar.
-import { createElement as h, useState } from 'react'
+/**
+ * Categorias + Grupos (admin) — lista única ordenada.
+ * Visual cardápio: container 720px, chips filtro, cards surface,
+ * toggles animados, botões 44px+, toast feedback.
+ * createElement → JSX para legibilidade; storage.js only.
+ */
+import { useState, useMemo } from 'react'
 import { listar, salvarItem, removerItem, gerarId, COLECOES } from '../../services/storage'
 import styles from './Categorias.module.css'
 
-// Lê as duas coleções e devolve uma lista só, ordenada.
-// "tipo" diz de qual coleção o item veio (para saber onde salvar depois).
+// Carrega categorias + grupos numa lista única ordenada
 function carregar() {
   const cats = listar(COLECOES.CATEGORIAS).map((c) => ({ ...c, tipo: 'categoria' }))
   const grps = listar(COLECOES.GRUPOS).map((g) => ({ ...g, tipo: 'grupo' }))
   return [...cats, ...grps].sort((a, b) => a.ordem - b.ordem)
 }
 
-// Devolve o nome da coleção certa para cada tipo
+// Verifica se uma categoria/grupo tem produtos vinculados
+function temProdutosVinculados(item) {
+  const produtos = listar(COLECOES.PRODUTOS)
+  return produtos.some((p) => p.categoriaId === item.id)
+}
+
+// Coleção alvo por tipo
 function colecaoDe(tipo) {
   return tipo === 'categoria' ? COLECOES.CATEGORIAS : COLECOES.GRUPOS
 }
 
-// Salva um item tirando o campo "tipo", que é só nosso (não vai pro storage)
+// Grava removendo campo 'tipo' (interno)
 function gravar(item) {
   const { tipo, ...dados } = item
   salvarItem(colecaoDe(tipo), dados)
@@ -28,100 +35,194 @@ function gravar(item) {
 export default function Categorias() {
   const [lista, setLista] = useState(carregar)
   const [novoNome, setNovoNome] = useState('')
-  const [mensagem, setMensagem] = useState('')
+  const [filtro, setFiltro] = useState('todos') // 'todos' | 'categoria' | 'grupo'
+  const [toast, setToast] = useState('')
 
-  // Recarrega a lista depois de qualquer mudança
-  function atualizar(texto) {
+  // Recarrega lista + toast
+  const atualizar = (texto) => {
     setLista(carregar())
-    setMensagem(texto || '')
+    if (texto) {
+      setToast(texto)
+      setTimeout(() => setToast(''), 3000)
+    }
   }
 
-  // ADICIONAR: cria uma nova seção no fim da lista (como grupo)
-  function adicionar(evento) {
-    evento.preventDefault()
+  // Filtra lista
+  const listaFiltrada = useMemo(() => {
+    if (filtro === 'todos') return lista
+    return lista.filter((item) => item.tipo === filtro)
+  }, [lista, filtro])
+
+  // --- Handlers ---
+  const adicionar = (e) => {
+    e.preventDefault()
     const nome = novoNome.trim()
-    if (!nome) {
-      setMensagem('Digite um nome para a seção.')
-      return
-    }
+    if (!nome) return setToast('Digite um nome para a seção.')
     const ultimaOrdem = lista.reduce((maior, i) => Math.max(maior, i.ordem), 0)
     gravar({ tipo: 'grupo', id: gerarId(), nome, ordem: ultimaOrdem + 1, ativa: true })
     setNovoNome('')
     atualizar('Seção adicionada.')
   }
 
-  // RENOMEAR: abre uma caixinha pedindo o novo nome
-  function renomear(item) {
+  const renomear = (item) => {
     const nome = window.prompt('Novo nome da seção:', item.nome)
     if (nome === null) return
-    if (!nome.trim()) {
-      setMensagem('O nome não pode ficar vazio.')
-      return
-    }
+    if (!nome.trim()) return setToast('O nome não pode ficar vazio.')
     gravar({ ...item, nome: nome.trim() })
     atualizar('Nome atualizado.')
   }
 
-  // LIGAR/DESLIGAR: troca o campo "ativa" (se não existir, conta como ligada)
-  function alternar(item) {
+  const alternar = (item) => {
     const ligada = item.ativa !== false
     gravar({ ...item, ativa: !ligada })
     atualizar(ligada ? 'Seção ocultada no cardápio.' : 'Seção visível no cardápio.')
   }
 
-  // SUBIR/DESCER: troca a ordem com o vizinho
-  function mover(indice, direcao) {
-    const outro = lista[indice + direcao]
+  const mover = (indiceFiltrado, direcao) => {
+    const outro = listaFiltrada[indiceFiltrado + direcao]
     if (!outro) return
-    const atual = lista[indice]
-    gravar({ ...atual, ordem: outro.ordem })
-    gravar({ ...outro, ordem: atual.ordem })
+    const atual = listaFiltrada[indiceFiltrado]
+    // Encontra índices na lista original (ordenada)
+    const idxAtual = lista.findIndex((i) => i.tipo === atual.tipo && i.id === atual.id)
+    const idxOutro = lista.findIndex((i) => i.tipo === outro.tipo && i.id === outro.id)
+    if (idxAtual === -1 || idxOutro === -1) return
+    const listaAtualizada = [...lista]
+    ;[listaAtualizada[idxAtual].ordem, listaAtualizada[idxOutro].ordem] = [listaAtualizada[idxOutro].ordem, listaAtualizada[idxAtual].ordem]
+    gravar(listaAtualizada[idxAtual])
+    gravar(listaAtualizada[idxOutro])
     atualizar('Ordem atualizada.')
   }
 
-  // EXCLUIR: pede confirmação antes de apagar
-  function excluir(item) {
-    if (!window.confirm('Excluir a seção "' + item.nome + '"?')) return
+  const excluir = (item) => {
+    // Verifica produtos vinculados
+    if (temProdutosVinculados(item)) {
+      if (!window.confirm(`A seção "${item.nome}" tem produtos vinculados. Excluir mesmo assim?`)) return
+    } else if (!window.confirm(`Excluir a seção "${item.nome}"?`)) return
     removerItem(colecaoDe(item.tipo), item.id)
     atualizar('Seção excluída.')
   }
 
-  // Monta o cartão de uma seção, com os botões
-  function cartao(item, indice) {
+  // Toast
+  const showToast = (msg) => {
+    setToast(msg)
+    setTimeout(() => setToast(''), 3000)
+  }
+
+  // Chip filtro
+  const ChipFiltro = ({ label, value, active, onClick }) => (
+    <button
+      type="button"
+      className={`${styles.chip} ${active ? styles.chipAtivo : ''}`}
+      onClick={onClick}
+      aria-pressed={active}
+    >
+      {label}
+    </button>
+  )
+
+  // Toggle animado
+  const Toggle = ({ checked, onChange, label, disabled }) => (
+    <label className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`} disabled={disabled}>
+      <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
+      <span className={styles.toggleThumb}></span>
+      <span className={styles.toggleLabel}>{label}</span>
+    </label>
+  )
+
+  // Botão base
+  const Botao = ({ children, variant = 'secondary', onClick, disabled, className = '' }) => (
+    <button
+      type="button"
+      className={`${styles.botao} ${styles[`botao${variant.charAt(0).toUpperCase() + variant.slice(1)}`]} ${className}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  )
+
+  // Card de seção (categoria ou grupo)
+  const CardSecao = ({ item, idxFiltrado }) => {
     const ligada = item.ativa !== false
-    return h('li', { key: item.tipo + item.id, className: styles.item + (ligada ? '' : ' ' + styles.itemDesligado) },
-      h('div', { className: styles.linhaTopo },
-        h('span', { className: styles.ordem }, indice + 1),
-        h('span', { className: styles.nome }, item.nome),
-        h('span', { className: styles.tipo }, item.tipo === 'categoria' ? 'Categoria' : 'Grupo'),
-      ),
-      h('div', { className: styles.acoes },
-        h('button', { type: 'button', className: styles.botaoSec, disabled: indice === 0, onClick: () => mover(indice, -1) }, 'Subir'),
-        h('button', { type: 'button', className: styles.botaoSec, disabled: indice === lista.length - 1, onClick: () => mover(indice, 1) }, 'Descer'),
-        h('button', { type: 'button', className: styles.botaoSec, onClick: () => renomear(item) }, 'Renomear'),
-        h('button', { type: 'button', className: styles.botaoSec, onClick: () => alternar(item) }, ligada ? 'Ocultar' : 'Mostrar'),
-        h('button', { type: 'button', className: styles.botaoPerigo, onClick: () => excluir(item) }, 'Excluir'),
-      ),
+    const isPrimeiro = idxFiltrado === 0
+    const isUltimo = idxFiltrado === listaFiltrada.length - 1
+
+    return (
+      <li key={item.tipo + item.id} className={`${styles.card} ${!ligada ? styles.cardOff : ''}`}>
+        <div className={styles.cardTopo}>
+          <span className={styles.cardOrdem}>{idxFiltrado + 1}</span>
+          <div className={styles.cardInfo}>
+            <strong className={styles.cardNome}>{item.nome}</strong>
+            <span className={styles.cardTipo}>{item.tipo === 'categoria' ? 'Categoria' : 'Grupo'}</span>
+          </div>
+          <Toggle
+            checked={ligada}
+            onChange={() => alternar(item)}
+            label={ligada ? 'Visível' : 'Oculto'}
+          />
+        </div>
+        <div className={styles.cardAcoes}>
+          <Botao variant="secondary" size="sm" onClick={() => mover(idxFiltrado, -1)} disabled={isPrimeiro}>
+            Subir
+          </Botao>
+          <Botao variant="secondary" size="sm" onClick={() => mover(idxFiltrado, 1)} disabled={isUltimo}>
+            Descer
+          </Botao>
+          <Botao variant="secondary" size="sm" onClick={() => renomear(item)}>
+            Renomear
+          </Botao>
+          <Botao variant="danger" size="sm" onClick={() => excluir(item)}>
+            Excluir
+          </Botao>
+        </div>
+      </li>
     )
   }
 
-  // Tela completa
-  return h('section', null,
-    h('h1', { className: styles.titulo }, 'Categorias'),
-    h('p', { className: styles.sub }, 'Organize as seções do cardápio'),
-    h('form', { className: styles.form, onSubmit: adicionar },
-      h('input', {
-        className: styles.campo,
-        type: 'text',
-        placeholder: 'Nome da nova seção',
-        value: novoNome,
-        onChange: (e) => setNovoNome(e.target.value),
-      }),
-      h('button', { type: 'submit', className: styles.botao }, 'Adicionar'),
-    ),
-    mensagem ? h('p', { className: styles.mensagem }, mensagem) : null,
-    lista.length === 0
-      ? h('p', { className: styles.vazio }, 'Nenhuma seção cadastrada.')
-      : h('ul', { className: styles.lista }, lista.map(cartao)),
+  return (
+    <section className={styles.container}>
+      <header className={styles.header}>
+        <h1 className={styles.titulo}>Categorias</h1>
+        <p className={styles.sub}>Organize as seções do cardápio (categorias + grupos)</p>
+      </header>
+
+      {/* Toast */}
+      {toast && <div className={styles.toast} role="status">{toast}</div>}
+
+      {/* Form nova seção */}
+      <form className={styles.form} onSubmit={adicionar}>
+        <label className={styles.label}>
+          <input
+            type="text"
+            value={novoNome}
+            onChange={(e) => setNovoNome(e.target.value)}
+            placeholder="Nome da nova seção (ex: Sobremesas)"
+            className={styles.input}
+            required
+          />
+        </label>
+        <Botao variant="primary" type="submit" fullWidth>
+          Adicionar Seção
+        </Botao>
+      </form>
+
+      {/* Chips de filtro */}
+      <div className={styles.filtros} role="group" aria-label="Filtrar por tipo">
+        <ChipFiltro label="Todas" value="todos" active={filtro === 'todos'} onClick={() => setFiltro('todos')} />
+        <ChipFiltro label="Categorias" value="categoria" active={filtro === 'categoria'} onClick={() => setFiltro('categoria')} />
+        <ChipFiltro label="Grupos" value="grupo" active={filtro === 'grupo'} onClick={() => setFiltro('grupo')} />
+      </div>
+
+      {/* Lista de cards */}
+      <ul className={styles.lista} role="list">
+        {listaFiltrada.length === 0 ? (
+          <li className={styles.vazio}>Nenhuma seção encontrada.</li>
+        ) : (
+          listaFiltrada.map((item, idxFiltrado) => (
+            <CardSecao key={item.tipo + item.id} item={item} idxFiltrado={idxFiltrado} />
+          ))
+        )}
+      </ul>
+    </section>
   )
 }

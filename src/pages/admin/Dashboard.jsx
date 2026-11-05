@@ -1,11 +1,22 @@
-// Dashboard do admin: mostra os totais do cardápio e métricas de vendas.
-// Só LÊ os dados, via storage.js (nunca localStorage direto).
+/**
+ * Dashboard do admin: visão geral do catálogo + vendas (todos os tempos).
+ * Visual cardápio: container 720px, cards surface, grid responsivo,
+ * cores de status (ok/aviso/erro) com borda + label, tipografia consistente.
+ * Só LÊ via storage.js (nunca localStorage direto).
+ * Status de pedido vêm de STATUS_PEDIDO (modelos.js).
+ * Filtra pedidos pela unidade selecionada no seletor do topo (Outlet context).
+ */
 import { useMemo } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { listar, COLECOES } from '../../services/storage'
+import { STATUS_PEDIDO } from '../../data/modelos'
 import styles from './Dashboard.module.css'
 
 export default function Dashboard() {
-  // useMemo calcula uma vez e guarda; a tela abre sempre com dados atuais
+  // Unidade selecionada vem do AdminTemplate (seletor do topo)
+  const { unidadeId } = useOutletContext()
+
+  // ---- Métricas (useMemo = calcula uma vez por render) ----
   const totais = useMemo(() => {
     const produtos = listar(COLECOES.PRODUTOS)
     const categorias = listar(COLECOES.CATEGORIAS)
@@ -13,113 +24,183 @@ export default function Dashboard() {
     const opcoes = listar(COLECOES.OPCOES)
     const pedidos = listar(COLECOES.PEDIDOS)
 
-    // Produto "ativo" é o que tem ativo === true no seed
-    const produtosAtivos = produtos.filter((p) => p.ativo).length
-    const opcoesAtivas = opcoes.filter((o) => o.ativa).length
+    // Filtra produtos/opções pela unidade selecionada
+    const produtosUnidade = produtos.filter((p) => p.unidadeId === unidadeId)
+    const opcoesUnidade = opcoes.filter((o) => o.unidadeId === unidadeId)
 
-    // --- Métricas de Vendas (Hoje) ---
-    const hoje = new Date()
-    const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).toISOString()
-    const fimHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1).toISOString()
+    const produtosAtivos = produtosUnidade.filter((p) => p.ativo).length
+    const opcoesAtivas = opcoesUnidade.filter((o) => o.ativa).length
 
-    const pedidosHoje = pedidos.filter(p => {
-      const data = p.dataCriacao
-      return data >= inicioHoje && data < fimHoje
+    // --- Pedidos (filtrados pela unidade) ---
+    const pedidosUnidade = pedidos.filter((p) => p.unidadeId === unidadeId)
+    // Exclui cancelados do faturamento e contagem principal
+    const pedidosValidos = pedidosUnidade.filter((p) => p.status !== STATUS_PEDIDO.CANCELADO)
+    const totalPedidos = pedidosValidos.length
+    const faturamentoTotal = pedidosValidos.reduce((soma, p) => soma + (Number(p.total) || 0), 0)
+    const ticketMedio = totalPedidos > 0 ? faturamentoTotal / totalPedidos : 0
+
+    // Contagem por status (apenas status válidos do STATUS_PEDIDO)
+    const statusValidos = Object.values(STATUS_PEDIDO).filter((s) => s !== STATUS_PEDIDO.CANCELADO)
+    const pedidosPorStatus = {}
+    statusValidos.forEach((status) => {
+      pedidosPorStatus[status] = pedidosUnidade.filter((p) => p.status === status).length
     })
+    // Cancelados separado
+    pedidosPorStatus[STATUS_PEDIDO.CANCELADO] = pedidosUnidade.filter((p) => p.status === STATUS_PEDIDO.CANCELADO).length
 
-    const pedidosHojeCount = pedidosHoje.length
-    const faturamentoHoje = pedidosHoje.reduce((soma, p) => soma + (Number(p.total) || 0), 0)
-
-    // Ticket médio hoje
-    const ticketMedioHoje = pedidosHojeCount > 0 ? faturamentoHoje / pedidosHojeCount : 0
-
-    // Status dos pedidos de hoje
-    const pedidosPorStatus = {
-      novo: pedidosHoje.filter(p => p.status === 'novo').length,
-      em_preparo: pedidosHoje.filter(p => p.status === 'em_preparo').length,
-      saiu_para_entrega: pedidosHoje.filter(p => p.status === 'saiu_para_entrega').length,
-      entregue: pedidosHoje.filter(p => p.status === 'entregue').length,
-      cancelado: pedidosHoje.filter(p => p.status === 'cancelado').length,
-    }
+    // Últimos 5 pedidos (por criadoEm) - apenas da unidade
+    const ultimosPedidos = [...pedidosUnidade]
+      .sort((a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao))
+      .slice(0, 5)
 
     return {
-      // Catálogo
-      produtos: produtos.length,
+      // Catálogo (filtrado por unidade)
+      produtos: produtosUnidade.length,
       produtosAtivos,
-      produtosInativos: produtos.length - produtosAtivos,
+      produtosInativos: produtosUnidade.length - produtosAtivos,
       categorias: categorias.length + grupos.length,
-      opcoes: opcoes.length,
+      opcoes: opcoesUnidade.length,
       opcoesAtivas,
-      opcoesInativas: opcoes.length - opcoesAtivas,
-
-      // Vendas hoje
-      pedidosHoje: pedidosHojeCount,
-      faturamentoHoje,
-      ticketMedioHoje,
+      opcoesInativas: opcoesUnidade.length - opcoesAtivas,
+      // Vendas (todos os tempos, sem cancelados, filtrados por unidade)
+      totalPedidos,
+      faturamentoTotal,
+      ticketMedio,
       pedidosPorStatus,
+      ultimosPedidos,
+      temPedidos: pedidosUnidade.length > 0,
     }
-  }, [])
+  }, [unidadeId])
 
-  // Formata moeda brasileira
-  const fmtBRL = (valor) => {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+  // Formata moeda BR
+  const fmtBRL = (valor) =>
+    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+
+  // Formata número seguro (evita NaN no React children)
+  const fmtNum = (valor) => (Number.isFinite(valor) ? String(valor) : '0')
+
+  // Formata data curta
+  const fmtData = (iso) => {
+    const d = new Date(iso)
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
   }
 
-  // Lista dos cartões; fica fácil de aumentar depois
-  const cartoes = [
-    // --- Seção: Catálogo ---
-    { secao: 'Catálogo', rotulo: 'Produtos cadastrados', valor: totais.produtos },
-    { secao: 'Catálogo', rotulo: 'Disponíveis no cardápio', valor: totais.produtosAtivos, tom: 'ok' },
-    { secao: 'Catálogo', rotulo: 'Indisponíveis', valor: totais.produtosInativos, tom: 'erro' },
-    { secao: 'Catálogo', rotulo: 'Categorias + Grupos', valor: totais.categorias },
-    { secao: 'Catálogo', rotulo: 'Opções cadastradas', valor: totais.opcoes },
-    { secao: 'Catálogo', rotulo: 'Opções ativas', valor: totais.opcoesAtivas, tom: 'ok' },
-    { secao: 'Catálogo', rotulo: 'Opções pausadas', valor: totais.opcoesInativas, tom: 'erro' },
+  // Label amigável do status
+  const labelStatus = (status) => {
+    const labels = {
+      [STATUS_PEDIDO.NOVO]: 'Novo',
+      [STATUS_PEDIDO.EM_PREPARO]: 'Em preparo',
+      [STATUS_PEDIDO.SAIU_PARA_ENTREGA]: 'Saiu p/ entrega',
+      [STATUS_PEDIDO.ENTREGUE]: 'Entregue',
+      [STATUS_PEDIDO.CANCELADO]: 'Cancelado',
+    }
+    return labels[status] || status
+  }
 
-    // --- Seção: Vendas de Hoje ---
-    { secao: 'Vendas de Hoje', rotulo: 'Pedidos hoje', valor: totais.pedidosHoje, destaque: true },
-    { secao: 'Vendas de Hoje', rotulo: 'Faturamento hoje', valor: fmtBRL(totais.faturamentoHoje), destaque: true, tom: 'ok' },
-    { secao: 'Vendas de Hoje', rotulo: 'Ticket médio', valor: fmtBRL(totais.ticketMedioHoje) },
-    { secao: 'Vendas de Hoje', rotulo: 'Novos', valor: totais.pedidosPorStatus.novo },
-    { secao: 'Vendas de Hoje', rotulo: 'Em preparo', valor: totais.pedidosPorStatus.em_preparo },
-    { secao: 'Vendas de Hoje', rotulo: 'Saiu p/ entrega', valor: totais.pedidosPorStatus.saiu_para_entrega },
-    { secao: 'Vendas de Hoje', rotulo: 'Entregues', valor: totais.pedidosPorStatus.entregue, tom: 'ok' },
-    { secao: 'Vendas de Hoje', rotulo: 'Cancelados', valor: totais.pedidosPorStatus.cancelado, tom: 'erro' },
+  // Status tag class
+  const statusTagClass = (status) => {
+    if (status === STATUS_PEDIDO.NOVO || status === STATUS_PEDIDO.ENTREGUE) return 'ok'
+    if (status === STATUS_PEDIDO.EM_PREPARO || status === STATUS_PEDIDO.SAIU_PARA_ENTREGA) return 'aviso'
+    if (status === STATUS_PEDIDO.CANCELADO) return 'erro'
+    return ''
+  }
+
+  // ---- Definição dos cards de Catálogo ----
+  const cartoesCatalogo = [
+    { rotulo: 'Produtos cadastrados', valor: totais.produtos },
+    { rotulo: 'Disponíveis', valor: totais.produtosAtivos, status: 'ok' },
+    { rotulo: 'Indisponíveis', valor: totais.produtosInativos, status: 'erro' },
+    { rotulo: 'Categorias + Grupos', valor: totais.categorias },
+    { rotulo: 'Opções cadastradas', valor: totais.opcoes },
+    { rotulo: 'Opções ativas', valor: totais.opcoesAtivas, status: 'ok' },
+    { rotulo: 'Opções pausadas', valor: totais.opcoesInativas, status: 'erro' },
   ]
 
-  // Agrupa por seção
-  const secoes = useMemo(() => {
-    const mapa = {}
-    cartoes.forEach(c => {
-      if (!mapa[c.secao]) mapa[c.secao] = []
-      mapa[c.secao].push(c)
-    })
-    return mapa
-  }, [cartoes])
+  // ---- Cards de Vendas (dinâmicos baseados em STATUS_PEDIDO) ----
+  const statusValidos = Object.values(STATUS_PEDIDO).filter((s) => s !== STATUS_PEDIDO.CANCELADO)
+  const cartoesVendas = [
+    { rotulo: 'Total de pedidos', valor: totais.totalPedidos, destaque: true },
+    { rotulo: 'Faturamento total', valor: fmtBRL(totais.faturamentoTotal), destaque: true, status: 'ok' },
+    { rotulo: 'Ticket médio', valor: fmtBRL(totais.ticketMedio) },
+    ...statusValidos.map((status) => ({
+      rotulo: labelStatus(status),
+      valor: totais.pedidosPorStatus[status] || 0,
+      status: statusTagClass(status),
+    })),
+    { rotulo: 'Cancelados', valor: totais.pedidosPorStatus[STATUS_PEDIDO.CANCELADO] || 0, status: 'erro' },
+  ]
 
+  // ---- Render ----
   return (
-    <div className={styles.dashboard}>
+    <div className={styles.container}>
       <header className={styles.header}>
         <h1 className={styles.titulo}>Dashboard</h1>
-        <p className={styles.sub}>Visão geral do cardápio e vendas do dia</p>
+        <p className={styles.sub}>Visão geral do cardápio e vendas</p>
       </header>
 
-      {Object.entries(secoes).map(([secao, cards]) => (
-        <section key={secao} className={styles.secao}>
-          <h2 className={styles.secaoTitulo}>{secao}</h2>
-          <div className={styles.grade}>
-            {cards.map((c, index) => (
-              <div
-                key={index}
-                className={`${styles.cartao} ${c.tom ? styles[c.tom] : ''} ${c.destaque ? styles.destaque : ''}`}
-              >
-                <span className={styles.rotulo}>{c.rotulo}</span>
-                <strong className={styles.valor}>{c.valor}</strong>
+      {/* Seção: Catálogo */}
+      <section className={styles.secao}>
+        <h2 className={styles.secaoTitulo}>Catálogo</h2>
+        <div className={styles.grade}>
+          {cartoesCatalogo.map((c, idx) => (
+            <div
+              key={idx}
+              className={`${styles.cartao} ${c.status ? `${styles.status} ${styles[c.status]}` : ''} ${c.destaque ? styles.destaque : ''}`}
+            >
+              <span className={styles.rotulo}>{c.rotulo}</span>
+              <strong className={styles.valor}>{fmtNum(c.valor)}</strong>
+              {c.status && <span className={`${styles.statusTag} ${styles[c.status]}`}>{c.status === 'ok' ? 'OK' : c.status === 'erro' ? 'Atenção' : 'Em andamento'}</span>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Seção: Vendas */}
+      <section className={styles.secao}>
+        <h2 className={styles.secaoTitulo}>Vendas</h2>
+        {totais.temPedidos ? (
+          <>
+            <div className={styles.grade}>
+              {cartoesVendas.map((c, idx) => (
+                <div
+                  key={idx}
+                  className={`${styles.cartao} ${c.status ? `${styles.status} ${styles[c.status]}` : ''} ${c.destaque ? styles.destaque : ''}`}
+                >
+                  <span className={styles.rotulo}>{c.rotulo}</span>
+                  <strong className={styles.valor}>{typeof c.valor === 'number' ? fmtNum(c.valor) : c.valor}</strong>
+                  {c.status && <span className={`${styles.statusTag} ${styles[c.status]}`}>{c.status === 'ok' ? 'OK' : c.status === 'erro' ? 'Atenção' : 'Em andamento'}</span>}
+                </div>
+              ))}
+            </div>
+
+            {/* Últimos pedidos */}
+            {totais.ultimosPedidos.length > 0 && (
+              <div className={styles.ultimosPedidos}>
+                <h3 className={styles.subTitulo}>Últimos pedidos</h3>
+                <ul className={styles.listaPedidos}>
+                  {totais.ultimosPedidos.map((p) => (
+                    <li key={p.id} className={styles.itemPedido}>
+                      <div className={styles.pedidoInfo}>
+                        <span className={styles.pedidoId}>#{p.id.slice(-6)}</span>
+                        <span className={styles.pedidoData}>{fmtData(p.dataCriacao)}</span>
+                        <span className={styles.pedidoUnidade}>{p.unidadeId === 'beira-rio' ? 'Beira Rio' : 'Siqueira'}</span>
+                      </div>
+                      <div className={styles.pedidoDireita}>
+                        <span className={`${styles.pedidoStatus} ${styles[statusTagClass(p.status)]}`}>{labelStatus(p.status)}</span>
+                        <span className={styles.pedidoTotal}>{fmtBRL(p.total)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            ))}
+            )}
+          </>
+        ) : (
+          <div className={styles.avisoVendas}>
+            <p>Nenhum pedido neste navegador ainda.</p>
           </div>
-        </section>
-      ))}
+        )}
+      </section>
     </div>
   )
 }

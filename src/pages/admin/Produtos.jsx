@@ -3,13 +3,13 @@
  * Visual igual ao cardápio do cliente: cartões com imagem, descrição, preço, "Incluso" e ações.
  * - Busca por nome
  * - Filtro por categoria (chips)
- * - Abas por unidade (Beira Rio / Siqueira)
+ * - Unidade vem do context do AdminTemplate (seletor do topo)
  * - Ações: Editar (outline), Excluir (outline vermelho), Toggle disponível/pausado
  * - Mobile-first: botões/chips mínimos 44px, max-width 720px centralizado
  * - Só variáveis do tokens.css
  */
 import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import {
   listar,
   removerItem,
@@ -25,6 +25,10 @@ const NOMES_UNIDADE = {
 }
 
 export default function Produtos() {
+  // Lê a unidade escolhida no topo (via Outlet context do AdminTemplate)
+  const { unidadeId } = useOutletContext()
+  const nomeUnidade = NOMES_UNIDADE[unidadeId] || unidadeId
+
   // Estado: todos os produtos (recarrega do storage)
   const [produtos, setProdutos] = useState(() => listar(COLECOES.PRODUTOS))
   // Estado: categorias (para montar chips de filtro)
@@ -33,8 +37,6 @@ export default function Produtos() {
   const [busca, setBusca] = useState('')
   // Estado: categoria ativa no filtro (null = "Todas")
   const [categoriaAtiva, setCategoriaAtiva] = useState(null)
-  // Estado: aba de unidade ativa
-  const [unidadeAtiva, setUnidadeAtiva] = useState('beira-rio')
   // Estado: ID do produto sendo excluído (para loading)
   const [excluindoId, setExcluindoId] = useState(null)
   // Estado: toast de feedback
@@ -46,13 +48,13 @@ export default function Produtos() {
     setCategorias(listar(COLECOES.CATEGORIAS))
   }, [])
 
-  // Produtos filtrados por unidade, busca e categoria
+  // Produtos filtrados por unidade (do topo), busca e categoria
   const produtosFiltrados = useMemo(() => {
     return produtos
-      .filter((p) => p.unidadeId === unidadeAtiva)
+      .filter((p) => p.unidadeId === unidadeId)
       .filter((p) => !busca || p.nome.toLowerCase().includes(busca.toLowerCase()))
       .filter((p) => !categoriaAtiva || p.categoriaId === categoriaAtiva)
-  }, [produtos, unidadeAtiva, busca, categoriaAtiva])
+  }, [produtos, unidadeId, busca, categoriaAtiva])
 
   // Alterna ativo/pausado do produto
   const toggleAtivo = (produto) => {
@@ -77,7 +79,25 @@ export default function Produtos() {
   // Pega o menor preço (menor tamanho) para exibir no cartão
   const precoMenor = (tamanhos) => {
     if (!tamanhos?.length) return null
-    return Math.min(...tamanhos.map((t) => t.preco))
+    const precosValidos = tamanhos.map((t) => Number(t.preco)).filter((p) => Number.isFinite(p))
+    if (!precosValidos.length) return null
+    return Math.min(...precosValidos)
+  }
+
+  // Pega tamanhos ativos ordenados por gramas para chips
+  const tamanhosAtivos = (tamanhos) => {
+    if (!tamanhos?.length) return []
+    return tamanhos
+      .filter((t) => t.ativo && t.gramas)
+      .sort((a, b) => a.gramas - b.gramas)
+  }
+
+  // Formata gramas para exibição (ex: 233g, 1kg)
+  const formatarGramas = (g) => {
+    const num = Number(g)
+    if (!Number.isFinite(num)) return '—'
+    if (num >= 1000) return `${num / 1000}kg`
+    return `${num}g`
   }
 
   // Monta texto "Incluso" baseado nos limites do primeiro tamanho ativo
@@ -110,6 +130,7 @@ export default function Produtos() {
   // Renderiza um cartão de produto (estilo cardápio)
   const CartaoProduto = ({ produto }) => {
     const preco = precoMenor(produto.tamanhos)
+    const tamanhos = tamanhosAtivos(produto.tamanhos)
     const inclusos = inclusosTexto(produto.tamanhos)
     const temImagem = produto.imagem && produto.imagem.trim()
 
@@ -135,9 +156,20 @@ export default function Produtos() {
           <div className={styles.topo}>
             <h3 className={styles.titulo}>{produto.nome}</h3>
             {preco !== null && (
-              <span className={styles.preco}>R$ {preco.toFixed(2).replace('.', ',')}</span>
+              <span className={styles.preco}>A partir de R$ {preco.toFixed(2).replace('.', ',')}</span>
             )}
           </div>
+
+          {/* Chips de tamanho */}
+          {tamanhos.length > 0 && (
+            <div className={styles.tamanhosChips}>
+              {tamanhos.map((t) => (
+                <span key={t.gramas} className={styles.tamanhoChip}>
+                  {formatarGramas(t.gramas)}
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Descrição */}
           {produto.descricao && (
@@ -193,9 +225,9 @@ export default function Produtos() {
 
   return (
     <section className={styles.container}>
-      {/* Cabeçalho da página: título + botão novo */}
+      {/* Cabeçalho da página: título com nome da unidade + botão novo */}
       <header className={styles.header}>
-        <h1 className={styles.tituloPagina}>Produtos</h1>
+        <h1 className={styles.tituloPagina}>Produtos · {nomeUnidade}</h1>
         <Link to="/admin/produtos/novo" className={`${styles.botao} ${styles.botaoPrimario}`}>
           Novo Produto
         </Link>
@@ -233,21 +265,6 @@ export default function Produtos() {
             ))}
         </div>
       )}
-
-      {/* Abas de unidade (Beira Rio / Siqueira) */}
-      <div className={styles.abas} role="tablist">
-        {Object.entries(NOMES_UNIDADE).map(([id, nome]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={unidadeAtiva === id}
-            className={`${styles.aba} ${unidadeAtiva === id ? styles.abaAtiva : ''}`}
-            onClick={() => setUnidadeAtiva(id)}
-          >
-            {nome}
-          </button>
-        ))}
-      </div>
 
       {/* Lista de cartões */}
       <ul className={styles.lista} role="list">
