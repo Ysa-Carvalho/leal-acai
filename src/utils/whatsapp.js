@@ -6,13 +6,21 @@ function formatarCep(cep) {
 
 // Monta o texto do pedido a partir da "foto" salva (nomes e preços da hora)
 export function montarMensagem(pedido) {
+  const { cliente } = pedido;
   const linhas = [];
 
   linhas.push(`*Novo pedido #${pedido.id}*`);
   linhas.push("");
-  linhas.push(`Cliente: ${pedido.cliente.nome}`);
-  linhas.push(`WhatsApp: ${pedido.cliente.whatsapp}`);
-  linhas.push(`CEP: ${formatarCep(pedido.cliente.cep)}`);
+  linhas.push(`Cliente: ${cliente.nome}`);
+  linhas.push(`WhatsApp: ${cliente.whatsapp}`);
+  linhas.push("");
+  linhas.push("*Endereço de entrega*");
+  linhas.push(`${cliente.rua}, ${cliente.numero}`);
+  if (cliente.complemento) {
+    linhas.push(`Complemento: ${cliente.complemento}`);
+  }
+  linhas.push(`Bairro: ${cliente.bairro}`);
+  linhas.push(`CEP: ${formatarCep(cliente.cep)}`);
   linhas.push("");
   linhas.push("*Itens*");
 

@@ -15,6 +15,7 @@ import {
 import { STATUS_PEDIDO } from "../../data/modelos";
 import { detalharItem, formatarPreco } from "../../utils/carrinho";
 import { montarMensagem, montarLinkWhatsapp } from "../../utils/whatsapp";
+import { buscarEnderecoPorCep } from "../../utils/cep";
 import styles from "./FinalizarPedido.module.css";
 
 export default function FinalizarPedido() {
@@ -23,6 +24,12 @@ export default function FinalizarPedido() {
   const [nome, setNome] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [cep, setCep] = useState("");
+  const [rua, setRua] = useState("");
+  const [numero, setNumero] = useState("");
+  const [bairro, setBairro] = useState("");
+  const [complemento, setComplemento] = useState("");
+  const [buscandoCep, setBuscandoCep] = useState(false);
+  const [avisoCep, setAvisoCep] = useState("");
   const [erros, setErros] = useState({});
   const [carrinho, setCarrinho] = useState(() => getCarrinho());
   const [pedidoSalvo, setPedidoSalvo] = useState(null);
@@ -62,6 +69,27 @@ export default function FinalizarPedido() {
     setCarrinho(novoCarrinho);
   }
 
+  // Roda a cada tecla no CEP. Com 8 números, consulta o ViaCEP
+  async function aoDigitarCep(evento) {
+    const valor = evento.target.value;
+    setCep(valor);
+    setAvisoCep("");
+
+    const numeros = valor.replace(/\D/g, "");
+    if (numeros.length !== 8) return;
+
+    setBuscandoCep(true);
+    const endereco = await buscarEnderecoPorCep(numeros);
+    setBuscandoCep(false);
+
+    if (endereco) {
+      setRua(endereco.rua);
+      setBairro(endereco.bairro);
+    } else {
+      setAvisoCep("Não achamos esse CEP. Preencha o endereço abaixo.");
+    }
+  }
+
   function validar() {
     const novosErros = {};
     const whatsappNumeros = whatsapp.replace(/\D/g, "");
@@ -75,6 +103,15 @@ export default function FinalizarPedido() {
     }
     if (cepNumeros.length !== 8) {
       novosErros.cep = "O CEP tem 8 números";
+    }
+    if (rua.trim() === "") {
+      novosErros.rua = "Digite a rua";
+    }
+    if (numero.trim() === "") {
+      novosErros.numero = "Digite o número (ou S/N)";
+    }
+    if (bairro.trim() === "") {
+      novosErros.bairro = "Digite o bairro";
     }
     if (itens.length === 0) {
       novosErros.carrinho = "Adicione pelo menos um item ao carrinho";
@@ -99,6 +136,10 @@ export default function FinalizarPedido() {
         nome: nome.trim(),
         whatsapp: whatsapp.replace(/\D/g, ""),
         cep: cep.replace(/\D/g, ""),
+        rua: rua.trim(),
+        numero: numero.trim(),
+        bairro: bairro.trim(),
+        complemento: complemento.trim(),
       },
       itens: itens.map((item) => ({
         nomeProduto: item.nomeProduto,
@@ -167,14 +208,51 @@ export default function FinalizarPedido() {
           onChange={(e) => setWhatsapp(e.target.value)}
           error={erros.whatsapp}
         />
+
         <Input
           id="cep"
           label="CEP"
           placeholder="00000-000"
           inputMode="numeric"
           value={cep}
-          onChange={(e) => setCep(e.target.value)}
+          onChange={aoDigitarCep}
           error={erros.cep}
+        />
+        {buscandoCep && <p className={styles.avisoCep}>Buscando endereço...</p>}
+        {avisoCep && <p className={styles.avisoCep}>{avisoCep}</p>}
+
+        <Input
+          id="rua"
+          label="Rua"
+          placeholder="Nome da rua"
+          value={rua}
+          onChange={(e) => setRua(e.target.value)}
+          error={erros.rua}
+        />
+        <div className={styles.linha}>
+          <Input
+            id="numero"
+            label="Número"
+            placeholder="123"
+            value={numero}
+            onChange={(e) => setNumero(e.target.value)}
+            error={erros.numero}
+          />
+          <Input
+            id="complemento"
+            label="Complemento"
+            placeholder="Apto, bloco (opcional)"
+            value={complemento}
+            onChange={(e) => setComplemento(e.target.value)}
+          />
+        </div>
+        <Input
+          id="bairro"
+          label="Bairro"
+          placeholder="Bairro"
+          value={bairro}
+          onChange={(e) => setBairro(e.target.value)}
+          error={erros.bairro}
         />
 
         <section className={styles.resumo}>
