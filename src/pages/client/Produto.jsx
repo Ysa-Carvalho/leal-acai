@@ -1,13 +1,17 @@
-import { useParams, useSearchParams, useOutletContext } from "react-router-dom"
-import { listar, COLECOES } from "../../services/storage.js"
+import { useParams, useSearchParams, useOutletContext, useNavigate, Navigate } from "react-router-dom"
+import { listar, getCarrinho, salvarCarrinho, gerarId, COLECOES } from "../../services/storage.js"
 import { useState } from "react"
+import Button from "../../components/atoms/Button/Button.jsx"
+import { formatarPreco } from "../../utils/carrinho"
 
+import styles from "./Produto.module.css"
 
 export default function Produto() {
 const { id } = useParams()
 const [searchParams] = useSearchParams()
 const tamanhoId = searchParams.get("tamanho")
 const { unidadeId } = useOutletContext()
+const navigate = useNavigate()
 const [cremesSelecionados, setCremesSelecionados] = useState([])
 const [acompanhamentosSelecionados, setAcompanhamentosSelecionados] = useState([])
 const [frutasSelecionadas, setFrutasSelecionadas] = useState([])
@@ -94,13 +98,35 @@ function selecionarCobertura(id) {
     }
 }
 
+if (!produto || !tamanho || produto.unidadeId !== unidadeId){
+    return <Navigate to="/" replace />
+}
+
+function adicionarAoCarrinho() {
+    const novoItem ={
+        idItem: gerarId(),
+        produtoId: produto.id,
+        tamanhoId: tamanho.id,
+        escolhas: {
+            cremes: cremesSelecionados,
+            acompanhamentos: acompanhamentosSelecionados,
+            frutas: frutasSelecionadas,
+            coberturas: coberturasSelecionadas,
+        },
+        quantidade: 1,
+        observacao: "",
+    }
+    salvarCarrinho([...getCarrinho(), novoItem])
+    navigate("/carrinho")
+}
+
 
   return (
-        <main>
+        <main className={styles.container}>
            <h1>Personalizar Açaí</h1>
            <p>Produto: {produto?.nome}</p>
            <p>Tamanho: {tamanho?.nome}</p>
-           <p>Preço: R$ {tamanho?.preco}</p>
+           <p>Preço: {formatarPreco(tamanho.preco)}</p>
           
           <h2>Personalização</h2>
 
@@ -121,7 +147,7 @@ function selecionarCobertura(id) {
                                   checked={cremesSelecionados.includes(opcao.id)}
                                   onChange={() => selecionarCreme(opcao.id)}
                               />
-                              {opcao.nome} — R$ {opcao.precoAdicional.toFixed(2)}
+                              {opcao.nome}
                           </label>
                       </li>
                   ))}
@@ -137,7 +163,7 @@ function selecionarCobertura(id) {
                                   checked={acompanhamentosSelecionados.includes(opcao.id)}
                                   onChange={() => selecionarAcompanhamento(opcao.id)}
                               />
-                          {opcao.nome} — R$ {opcao.precoAdicional.toFixed(2)}
+                          {opcao.nome}
                           </label>
                       </li>
                   ))}
@@ -154,7 +180,7 @@ function selecionarCobertura(id) {
                                   checked={frutasSelecionadas.includes(opcao.id)}
                                   onChange={() => selecionarFruta(opcao.id)}
                               />
-                              {opcao.nome} — R$ {opcao.precoAdicional.toFixed(2)}
+                              {opcao.nome}
                           </label>
                       </li>
                   ))}
@@ -171,11 +197,14 @@ function selecionarCobertura(id) {
                                   checked={coberturasSelecionadas.includes(opcao.id)}
                                   onChange={() => selecionarCobertura(opcao.id)}
                               />
-                              {opcao.nome} — R$ {opcao.precoAdicional.toFixed(2)}
+                              {opcao.nome}
                           </label>
                       </li>
                   ))}
-              </ul>   
+              </ul>  
+              <Button fullWidth onClick={adicionarAoCarrinho}>
+                    Adicionar ao carrinho
+              </Button> 
 
         </main>
     )

@@ -11,14 +11,6 @@
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.pesquisa::placeholder {
-    color: var(--color-text-muted);
-}
-
-.pesquisa:focus {
-    border-color: var(--color-primary-light);
-    box-shadow: 0 0 0 2px var(--color-primary-dark);
-}
 
 .filtrosTamanho {
     display: flex;

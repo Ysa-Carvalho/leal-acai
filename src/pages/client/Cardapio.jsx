@@ -12,7 +12,6 @@ export default function Cardapio() {
       const navigate = useNavigate()
       const { unidadeId } = useOutletContext()
       const produtos = listar(COLECOES.PRODUTOS)
-      const [pesquisa, setPesquisa] = useState("")
       const [tamanhoSelecionado, setTamanhoSelecionado] = useState("todos")
 
       const tamanhosDisponiveis = [
@@ -25,25 +24,16 @@ export default function Cardapio() {
           ).values()
       ]
 
-      const normalizarTexto = (texto) => {
-          return texto
-              .normalize("NFD")
-              .replace(/[\u0300-\u036f]/g, "")
-              .toLowerCase()
-      }
 
-      const tamanhosFiltrados = (produto) =>
-      produto.tamanhos.filter(tamanho =>
-          tamanho.ativo &&
-          (
-              tamanhoSelecionado === "todos" ||
-              tamanho.id === tamanhoSelecionado
-          ) &&
-          (
-              normalizarTexto(produto.nome).includes(normalizarTexto(pesquisa)) ||
-              normalizarTexto(tamanho.nome).includes(normalizarTexto(pesquisa))
-          )
-      )
+     const tamanhosFiltrados = (produto) =>
+        produto.tamanhos.filter(
+            tamanho =>
+            tamanho.ativo &&
+            (
+                tamanhoSelecionado === "todos" ||
+                tamanho.id === tamanhoSelecionado
+            )
+        )
       
       const produtosUnidade = produtos.filter(
           produto =>
@@ -55,14 +45,6 @@ export default function Cardapio() {
   return (
         <main>
           <h1>Cardápio</h1>
-
-          <input
-              type="text"
-              className={styles.pesquisa}
-              placeholder="Pesquisar açaí..."
-              value={pesquisa}
-              onChange={(e) => setPesquisa(e.target.value)}
-          />
 
           <div className={styles.filtrosTamanho}>
               <button
