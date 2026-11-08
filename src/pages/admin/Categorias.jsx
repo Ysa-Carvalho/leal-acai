@@ -35,6 +35,7 @@ function gravar(item) {
 export default function Categorias() {
   const [lista, setLista] = useState(carregar)
   const [novoNome, setNovoNome] = useState('')
+  const [novoTipo, setNovoTipo] = useState('categoria') // 'categoria' | 'grupo'
   const [filtro, setFiltro] = useState('todos') // 'todos' | 'categoria' | 'grupo'
   const [toast, setToast] = useState('')
 
@@ -59,9 +60,9 @@ export default function Categorias() {
     const nome = novoNome.trim()
     if (!nome) return setToast('Digite um nome para a seção.')
     const ultimaOrdem = lista.reduce((maior, i) => Math.max(maior, i.ordem), 0)
-    gravar({ tipo: 'grupo', id: gerarId(), nome, ordem: ultimaOrdem + 1, ativa: true })
+    gravar({ tipo: novoTipo, id: gerarId(), nome, ordem: ultimaOrdem + 1, ativa: true })
     setNovoNome('')
-    atualizar('Seção adicionada.')
+    atualizar(`${novoTipo === 'categoria' ? 'Categoria' : 'Grupo'} adicionado.`)
   }
 
   const renomear = (item) => {
@@ -130,9 +131,9 @@ export default function Categorias() {
   )
 
   // Botão base
-  const Botao = ({ children, variant = 'secondary', onClick, disabled, className = '' }) => (
+  const Botao = ({ children, variant = 'secondary', onClick, disabled, className = '', type = 'button' }) => (
     <button
-      type="button"
+      type={type}
       className={`${styles.botao} ${styles[`botao${variant.charAt(0).toUpperCase() + variant.slice(1)}`]} ${className}`}
       onClick={onClick}
       disabled={disabled}
@@ -191,16 +192,28 @@ export default function Categorias() {
 
       {/* Form nova seção */}
       <form className={styles.form} onSubmit={adicionar}>
-        <label className={styles.label}>
-          <input
-            type="text"
-            value={novoNome}
-            onChange={(e) => setNovoNome(e.target.value)}
-            placeholder="Nome da nova seção (ex: Sobremesas)"
-            className={styles.input}
-            required
-          />
-        </label>
+        <div className={styles.formRow}>
+          <label className={styles.label}>
+            <select
+              value={novoTipo}
+              onChange={(e) => setNovoTipo(e.target.value)}
+              className={styles.select}
+            >
+              <option value="categoria">Categoria</option>
+              <option value="grupo">Grupo</option>
+            </select>
+          </label>
+          <label className={styles.label}>
+            <input
+              type="text"
+              value={novoNome}
+              onChange={(e) => setNovoNome(e.target.value)}
+              placeholder="Nome (ex: Sobremesas, Bebidas...)"
+              className={styles.input}
+              required
+            />
+          </label>
+        </div>
         <Botao variant="primary" type="submit" fullWidth>
           Adicionar Seção
         </Botao>

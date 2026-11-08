@@ -3,6 +3,9 @@
  * Fornece autocomplete e validação de tipos no VS Code / TypeScript
  * Baseado nas estruturas reais usadas em seed.js e storage.js
  * Comentários em português para a equipe
+ *
+ * TODO: migrar pro TypeScript de verdade quando der tempo
+ * FIXME: alguns tipos ficaram desatualizados depois das mudanças no seed
  */
 
 // ============================================
@@ -18,6 +21,7 @@ export const UNIDADES_ID = {
 /** @type {const} */
 export const CATEGORIAS_ID = {
   ACAI: 'acai',
+  // no futuro: SORVETE, CREPE, etc
 };
 
 /** @type {const} */
@@ -126,7 +130,7 @@ export const STATUS_PEDIDO = {
  * @property {string} [clienteTelefone=''] - Telefone do cliente
  * @property {string} [clienteEndereco=''] - Endereço de entrega
  * @property {string} [observacao=''] - Observação geral
- * @property {string} dataCriacao - ISO string da criação
+ * @property {string} criadoEm - ISO string da criação
  * @property {string} [dataAtualizacao] - ISO string da última atualização
  */
 // TIPOS DE FORMULÁRIO (para uso em componentes)
@@ -146,6 +150,7 @@ export const STATUS_PEDIDO = {
  * @property {string} nome
  * @property {string} [descricao='']
  * @property {string} [imagem='']
+ * @property {string} [precoPrefixo='A partir de'] - Prefixo do preço (ex: "A partir de", "Preço fixo", "Promoção")
  * @property {boolean} [ativo=true]
  * @property {FormTamanho[]} tamanhos
  */

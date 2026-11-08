@@ -39,25 +39,13 @@ export default function Configuracoes() {
   // Unidade selecionada vem do AdminTemplate (seletor do topo)
   const { unidadeId } = useOutletContext()
 
-  // ---- Estado: TODAS as unidades (para persistir ao trocar) ----
-  const [unidades, setUnidades] = useState([])
+  const [unidades, setUnidades] = useState(() => listar(COLECOES.UNIDADES))
   // ---- Estado: Dados da loja (comum a todas as unidades) ----
-  const [loja, setLoja] = useState({ nome: '', logo: '', info: '' })
-  const [msg, setMsg] = useState('')
-
-  // ---- Carrega unidades ----
-  useEffect(() => {
-    const u = listar(COLECOES.UNIDADES)
-    setUnidades(u)
-  }, [])
-
-  // ---- Carrega dados da loja ----
-  useEffect(() => {
+  const [loja, setLoja] = useState(() => {
     const dados = buscarPorId(COLECAO_LOJA, 'loja')
-    if (dados) {
-      setLoja({ nome: dados.nome || '', logo: dados.logo || '', info: dados.info || '' })
-    }
-  }, [])
+    return dados ? { nome: dados.nome || '', logo: dados.logo || '', info: dados.info || '' } : { nome: '', logo: '', info: '' }
+  })
+  const [msg, setMsg] = useState('')
 
   // ---- Salva TODAS as unidades + dados da loja ----
   const handleSave = () => {
@@ -200,7 +188,7 @@ export default function Configuracoes() {
         type="tel"
         value={mascararWhatsapp(unidade.whatsapp || '')}
         onChange={(e) => updateUnidade(unidade.id, 'whatsapp', apenasNumeros(e.target.value))}
-        placeholder="5511999999999"
+        placeholder="Ex: 55 11 99999-9999"
         maxLength={15}
       />
 

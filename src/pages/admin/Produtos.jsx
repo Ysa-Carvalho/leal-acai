@@ -156,7 +156,7 @@ export default function Produtos() {
           <div className={styles.topo}>
             <h3 className={styles.titulo}>{produto.nome}</h3>
             {preco !== null && (
-              <span className={styles.preco}>A partir de R$ {preco.toFixed(2).replace('.', ',')}</span>
+              <span className={styles.preco}>{produto.precoPrefixo || 'A partir de'} R$ {preco.toFixed(2).replace('.', ',')}</span>
             )}
           </div>
 

@@ -5,6 +5,9 @@
  * Só LÊ via storage.js (nunca localStorage direto).
  * Status de pedido vêm de STATUS_PEDIDO (modelos.js).
  * Filtra pedidos pela unidade selecionada no seletor do topo (Outlet context).
+ *
+ * TODO: separar em componentes menores (CatalogStats, SalesStats, RecentOrders)
+ * FIXME: useMemo não invalida quando localStorage muda em outra aba
  */
 import { useMemo } from 'react'
 import { useOutletContext } from 'react-router-dom'
@@ -50,7 +53,7 @@ export default function Dashboard() {
 
     // Últimos 5 pedidos (por criadoEm) - apenas da unidade
     const ultimosPedidos = [...pedidosUnidade]
-      .sort((a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao))
+      .sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm))
       .slice(0, 5)
 
     return {
@@ -182,7 +185,7 @@ export default function Dashboard() {
                     <li key={p.id} className={styles.itemPedido}>
                       <div className={styles.pedidoInfo}>
                         <span className={styles.pedidoId}>#{p.id.slice(-6)}</span>
-                        <span className={styles.pedidoData}>{fmtData(p.dataCriacao)}</span>
+                        <span className={styles.pedidoData}>{fmtData(p.criadoEm)}</span>
                         <span className={styles.pedidoUnidade}>{p.unidadeId === 'beira-rio' ? 'Beira Rio' : 'Siqueira'}</span>
                       </div>
                       <div className={styles.pedidoDireita}>

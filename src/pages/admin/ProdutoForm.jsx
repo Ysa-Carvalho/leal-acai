@@ -6,6 +6,9 @@
  * limites por grupo + opções bloqueadas (checkboxes por grupo),
  * validação nome duplicado por unidade.
  * A unidade vem do context do AdminTemplate (seletor do topo) — não há seletor no formulário.
+ *
+ * TODO: refatorar isso daqui pra componentes separados (ta grande demais)
+ * FIXME: validação de imagem base64 muito grande estoura o localStorage
  */
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useParams, useOutletContext } from 'react-router-dom'
@@ -14,6 +17,7 @@ import {
   buscarPorId,
   salvarItem,
   removerItem,
+  gerarId,
   COLECOES,
 } from '../../services/storage'
 import styles from './ProdutoForm.module.css'
@@ -35,6 +39,9 @@ const GRUPOS_OPCOES = [
   { id: 'coberturas', label: 'Coberturas' },
 ]
 
+// hack: usado no console pra debug rápido
+// window.__produtoFormDebug = { tamanhoVazio, GRUPOS_OPCOES };
+
 export default function ProdutoForm() {
   const { id } = useParams()           // undefined = novo, string = editar
   const navigate = useNavigate()
@@ -48,6 +55,7 @@ export default function ProdutoForm() {
     nome: '',
     descricao: '',
     imagem: '',
+    precoPrefixo: 'A partir de',
     ativo: true,
     tamanhos: [tamanhoVazio()],
   })
@@ -58,6 +66,16 @@ export default function ProdutoForm() {
 
   // Opções por unidade (para opcoesBloqueadas)
   const [opcoesPorUnidade, setOpcoesPorUnidade] = useState({})
+
+  // ---- Estado do Modal de Opções (Complementos) ----
+  const [opcoesModal, setOpcoesModal] = useState({
+    aberto: false,
+    grupoId: null,
+    grupoLabel: '',
+    novaOpcaoNome: '',
+    novaOpcaoPreco: '',
+    editandoId: null,
+  })
 
   // ---- Carrega categorias ativas ----
   useEffect(() => {
@@ -83,7 +101,21 @@ export default function ProdutoForm() {
 
   // ---- Carrega produto se editando ----
   useEffect(() => {
-    if (!isEditing) return
+    if (!isEditing) {
+      // Reset form when switching to "new" mode
+      setForm({
+        categoriaId: 'acai',
+        nome: '',
+        descricao: '',
+        imagem: '',
+        precoPrefixo: 'A partir de',
+        ativo: true,
+        tamanhos: [tamanhoVazio()],
+      })
+      setError('')
+      setToast('')
+      return
+    }
     const produto = buscarPorId(COLECOES.PRODUTOS, id)
     if (produto) {
       // Segurança: verifica se o produto pertence à unidade atual
@@ -97,6 +129,7 @@ export default function ProdutoForm() {
         nome: produto.nome,
         descricao: produto.descricao,
         imagem: produto.imagem || '',
+        precoPrefixo: produto.precoPrefixo || 'A partir de',
         ativo: produto.ativo,
         tamanhos: produto.tamanhos?.length
           ? produto.tamanhos.map((t) => ({
@@ -108,7 +141,7 @@ export default function ProdutoForm() {
           : [tamanhoVazio()],
       })
     }
-  }, [id, unidadeId])
+  }, [id, unidadeId, isEditing])
 
   // ---- Handlers genéricos ----
   const handleChange = (field, value) => {
@@ -161,6 +194,121 @@ export default function ProdutoForm() {
     }))
   }
 
+  // ---- Modal de Opções (Complementos) ----
+  const abrirModalOpcoes = (grupoId, grupoLabel) => {
+    setOpcoesModal({
+      aberto: true,
+      grupoId,
+      grupoLabel,
+      novaOpcaoNome: '',
+      novaOpcaoPreco: '',
+      editandoId: null,
+    })
+  }
+
+  const fecharModalOpcoes = () => {
+    setOpcoesModal((prev) => ({ ...prev, aberto: false, editandoId: null }))
+  }
+
+  const handleNovaOpcaoChange = (field, value) => {
+    setOpcoesModal((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const adicionarOpcao = () => {
+    const { grupoId, novaOpcaoNome, novaOpcaoPreco, editandoId } = opcoesModal
+    const nome = novaOpcaoNome.trim()
+    const preco = Number(novaOpcaoPreco) || 0
+    if (!nome) return setToast('Digite o nome da opção.')
+
+    const opcoes = listar(COLECOES.OPCOES)
+    const virarId = (texto) =>
+      texto
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+
+    if (editandoId) {
+      // Editar opção existente
+      const idx = opcoes.findIndex((o) => o.id === editandoId)
+      if (idx >= 0) {
+        const atualizada = { ...opcoes[idx], nome, precoAdicional: preco }
+        opcoes[idx] = atualizada
+        // Atualiza localStorage
+        opcoes.forEach((o) => salvarItem(COLECOES.OPCOES, o))
+        setToast('Opção atualizada.')
+      }
+    } else {
+      // Nova opção
+      const id = `${unidadeId}-${virarId(nome)}`
+      // Verifica se já existe
+      if (opcoes.some((o) => o.id === id)) {
+        return setToast('Já existe uma opção com esse nome neste grupo/unidade.')
+      }
+      const nova = {
+        id,
+        unidadeId,
+        grupoId,
+        nome,
+        precoAdicional: preco,
+        ativa: true,
+      }
+      salvarItem(COLECOES.OPCOES, nova)
+      setToast('Opção adicionada.')
+    }
+
+    // Recarrega opções para atualizar o modal e os checkboxes
+    const todasOpcoes = listar(COLECOES.OPCOES)
+    const porUnidade = {}
+    ;['beira-rio', 'siqueira'].forEach((uid) => {
+      porUnidade[uid] = GRUPOS_OPCOES.map((grupo) => ({
+        grupoId: grupo.id,
+        grupoLabel: grupo.label,
+        opcoes: todasOpcoes
+          .filter((o) => o.unidadeId === uid && o.grupoId === grupo.id && o.ativa)
+          .map((o) => ({ id: o.id, nome: o.nome })),
+      }))
+    })
+    setOpcoesPorUnidade(porUnidade)
+
+    // Reset modal fields
+    setOpcoesModal((prev) => ({
+      ...prev,
+      novaOpcaoNome: '',
+      novaOpcaoPreco: '',
+      editandoId: null,
+    }))
+  }
+
+  const editarOpcao = (opcao) => {
+    setOpcoesModal((prev) => ({
+      ...prev,
+      novaOpcaoNome: opcao.nome,
+      novaOpcaoPreco: String(opcao.precoAdicional || 0),
+      editandoId: opcao.id,
+    }))
+  }
+
+  const excluirOpcao = (opcaoId) => {
+    if (!window.confirm('Excluir esta opção permanentemente?')) return
+    removerItem(COLECOES.OPCOES, opcaoId)
+    setToast('Opção excluída.')
+    // Recarrega
+    const todasOpcoes = listar(COLECOES.OPCOES)
+    const porUnidade = {}
+    ;['beira-rio', 'siqueira'].forEach((uid) => {
+      porUnidade[uid] = GRUPOS_OPCOES.map((grupo) => ({
+        grupoId: grupo.id,
+        grupoLabel: grupo.label,
+        opcoes: todasOpcoes
+          .filter((o) => o.unidadeId === uid && o.grupoId === grupo.id && o.ativa)
+          .map((o) => ({ id: o.id, nome: o.nome })),
+      }))
+    })
+    setOpcoesPorUnidade(porUnidade)
+  }
+
   // ---- Validação: nome duplicado por unidade ----
   const validarNomeDuplicado = (nome, uid, excluirId = null) => {
     const produtos = listar(COLECOES.PRODUTOS)
@@ -196,17 +344,20 @@ export default function ProdutoForm() {
     }
 
     // Payload: converte strings para numbers
+    // nota: o spread ...t mantém id/nome/imagem dos tamanhos existentes
+    // tamanhos novos ganham id aleatório e nome "300g" etc
     const payload = {
       ...form,
       unidadeId,
       tamanhos: form.tamanhos
         .filter((t) => t.gramas && t.preco)
         .map((t) => ({
+          ...t,
+          id: t.id || gerarId(),
+          nome: t.nome || `${t.gramas}g`,
           gramas: Number(t.gramas),
           preco: Number(t.preco),
-          limites: t.limites,
           opcoesBloqueadas: t.opcoesBloqueadas || [],
-          ativo: t.ativo,
         })),
     }
 
@@ -325,6 +476,13 @@ export default function ProdutoForm() {
           error={error.includes('Nome') || error.includes('duplicado')}
         />
 
+        <Input
+          label="Prefixo do Preço"
+          value={form.precoPrefixo}
+          onChange={(e) => handleChange('precoPrefixo', e.target.value)}
+          placeholder="Ex: A partir de, Preço fixo, Promoção"
+        />
+
         <label className={styles.label}>
           Descrição
           <textarea
@@ -336,23 +494,45 @@ export default function ProdutoForm() {
           />
         </label>
 
-        {/* Imagem com Preview */}
+        {/* Imagem com Preview - Área visual de upload */}
         <label className={styles.label}>
-          Imagem (URL ou base64)
+          Imagem do Produto
           <div className={styles.imagemWrapper}>
-            <input
-              type="text"
-              value={form.imagem}
-              onChange={(e) => handleChange('imagem', e.target.value)}
-              className={styles.input}
-              placeholder="https://... ou data:image/..."
-            />
-            {imagemPreview && (
-              <div className={styles.imagemPreview}>
-                <img src={imagemPreview} alt="Preview da imagem" />
-                <span className={styles.previewLabel}>Preview</span>
-              </div>
-            )}
+            <div className={`${styles.imagemDropZone} ${imagemPreview ? styles.hasPreview : ''}`}>
+              <input
+                type="text"
+                value={form.imagem}
+                onChange={(e) => handleChange('imagem', e.target.value)}
+                className={styles.input}
+                placeholder="Cole aqui a URL da imagem ou base64..."
+                aria-label="URL ou base64 da imagem do produto"
+              />
+              {!imagemPreview && (
+                <div className={styles.dropZonePlaceholder}>
+                  <span className={styles.dropZoneIcon}>📷</span>
+                  <span className={styles.dropZoneText}>Arraste uma imagem ou cole a URL</span>
+                  <span className={styles.dropZoneHint}>Formatos: JPG, PNG, WebP · Base64 também funciona</span>
+                </div>
+              )}
+              {imagemPreview && (
+                <div className={styles.imagemPreview}>
+                  <img src={imagemPreview} alt="Preview da imagem do produto" />
+                  <span className={styles.previewLabel}>Preview</span>
+                  <button
+                    type="button"
+                    className={styles.removeImageBtn}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      handleChange('imagem', '')
+                    }}
+                    aria-label="Remover imagem"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+            </div>
+            <p className={styles.helpText}>Use uma URL de imagem (https://...) ou base64. O LocalStorage tem limite ~5 MB.</p>
           </div>
         </label>
 
@@ -367,9 +547,14 @@ export default function ProdutoForm() {
       <fieldset className={styles.fieldset}>
         <div className={styles.fieldsetHeader}>
           <legend className={styles.legend}>Tamanhos e Limites</legend>
-          <Botao variant="secondary" onClick={addTamanho}>
-            + Adicionar Tamanho
-          </Botao>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <Botao variant="secondary" onClick={addTamanho}>
+              + Adicionar Tamanho
+            </Botao>
+            <Botao variant="secondary" onClick={() => abrirModalOpcoes('cremes', 'Cremes')}>
+              🍦 Gerenciar Complementos
+            </Botao>
+          </div>
         </div>
 
         {form.tamanhos.map((t, idx) => (
@@ -469,6 +654,118 @@ export default function ProdutoForm() {
           {saving ? 'Salvando...' : isEditing ? 'Atualizar' : 'Criar'}
         </Botao>
       </div>
+
+      {/* ===== MODAL DE OPÇÕES (COMPLEMENTOS) ===== */}
+      {opcoesModal.aberto && (
+        <div
+          className={styles.modalOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modalOpcoesTitulo"
+          onClick={fecharModalOpcoes}
+        >
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <header className={styles.modalHeader}>
+              <h3 id="modalOpcoesTitulo" className={styles.modalTitle}>
+                Gerenciar {opcoesModal.grupoLabel}
+              </h3>
+              <button
+                type="button"
+                className={styles.modalClose}
+                onClick={fecharModalOpcoes}
+                aria-label="Fechar"
+              >
+                ✕
+              </button>
+            </header>
+            <div className={styles.modalBody}>
+              {/* Form nova opção */}
+              <form onSubmit={(e) => { e.preventDefault(); adicionarOpcao(); }} className={styles.modalForm}>
+                <div className={styles.modalFormRow}>
+                  <label className={styles.modalLabel}>
+                    Nome da opção *
+                    <input
+                      type="text"
+                      value={opcoesModal.novaOpcaoNome}
+                      onChange={(e) => handleNovaOpcaoChange('novaOpcaoNome', e.target.value)}
+                      placeholder="Ex: Nutella, Granola, Morango..."
+                      className={styles.modalInput}
+                      required
+                      autoFocus
+                    />
+                  </label>
+                  <label className={styles.modalLabel}>
+                    Preço adicional (R$)
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={opcoesModal.novaOpcaoPreco}
+                      onChange={(e) => handleNovaOpcaoChange('novaOpcaoPreco', e.target.value)}
+                      placeholder="0.00"
+                      className={styles.modalInput}
+                    />
+                  </label>
+                </div>
+                <div className={styles.modalActions}>
+                  <button type="button" className={`${styles.botao} ${styles.botaoSecondary}`} onClick={fecharModalOpcoes}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className={`${styles.botao} ${styles.botaoPrimary}`}>
+                    {opcoesModal.editandoId ? 'Atualizar' : 'Adicionar'}
+                  </button>
+                </div>
+              </form>
+
+              {/* Lista de opções existentes */}
+              <div className={styles.modalList}>
+                <h4 className={styles.modalListTitle}>Opções cadastradas</h4>
+                {opcoesPorUnidade[unidadeId]?.map(({ grupoId, grupoLabel, opcoes }) =>
+                  grupoId === opcoesModal.grupoId && opcoes.length > 0 ? (
+                    <ul key={grupoId} className={styles.modalOpcoesList}>
+                      {opcoes.map((opcao) => (
+                        <li key={opcao.id} className={styles.modalOpcaoItem}>
+                          <span className={styles.modalOpcaoNome}>
+                            {opcao.nome}
+                            {opcao.precoAdicional > 0 && (
+                              <span className={styles.modalOpcaoPreco}>
+                                +R$ {Number(opcao.precoAdicional).toFixed(2).replace('.', ',')}
+                              </span>
+                            )}
+                          </span>
+                          <div className={styles.modalOpcaoActions}>
+                            <button
+                              type="button"
+                              className={`${styles.botao} ${styles.botaoSecondary} ${styles.botaoSm}`}
+                              onClick={() => editarOpcao(opcao)}
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              className={`${styles.botao} ${styles.botaoDanger} ${styles.botaoSm}`}
+                              onClick={() => excluirOpcao(opcao.id)}
+                            >
+                              Excluir
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null
+                )}
+                {opcoesPorUnidade[unidadeId]?.map(({ grupoId, opcoes }) =>
+                  grupoId === opcoesModal.grupoId && opcoes.length === 0 ? (
+                    <p key={grupoId} className={styles.modalEmpty}>
+                      Nenhuma opção cadastrada neste grupo ainda.
+                    </p>
+                  ) : null
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   )
 }

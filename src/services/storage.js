@@ -1,6 +1,15 @@
-// ÚNICO arquivo que conversa com o Local Storage.
-// Ninguém mais no projeto usa `localStorage` direto: todo mundo passa por aqui.
-// Se um dia trocarmos o Local Storage por um servidor, só este arquivo muda.
+/**
+ * storage.js — Camada única de acesso ao LocalStorage
+ *
+ * REGRAS:
+ * - NENHUM outro arquivo do projeto usa `localStorage` direto.
+ * - Toda leitura/escrita passa por aqui.
+ * - Se no futuro trocarmos para backend (API, IndexedDB, etc.),
+ *   só este arquivo muda — o resto do app não sabe que existe storage.
+ *
+ * Convenção de chaves: todas começam com "leal:" para não colidir
+ * com dados de outros apps no mesmo domínio.
+ */
 
 import {
   SEED_VERSAO,
@@ -11,9 +20,9 @@ import {
   opcoes,
 } from "../data/seed";
 
-const PREFIXO = "leal:"; // todas as nossas chaves começam com isso, para não misturar com outras
+const PREFIXO = "leal:";
 
-// Nomes das "gavetas" de listas
+// Nomes das "gavetas" (coleções) no LocalStorage
 export const COLECOES = {
   UNIDADES: "unidades",
   CATEGORIAS: "categorias",
@@ -23,23 +32,31 @@ export const COLECOES = {
   PEDIDOS: "pedidos",
 };
 
-// ---------- Funções internas (só este arquivo usa) ----------
+// ============================================
+// Funções internas (só este arquivo usa)
+// ============================================
 
+// Lê uma chave do LocalStorage com JSON.parse seguro
 function ler(chave, padrao) {
   try {
     const texto = localStorage.getItem(PREFIXO + chave);
     return texto === null ? padrao : JSON.parse(texto);
   } catch {
-    return padrao; // se o dado estiver corrompido, devolve o valor padrão
+    return padrao; // dado corrompido → devolve padrão
   }
 }
 
+// Escreve uma chave no LocalStorage com JSON.stringify
 function salvar(chave, valor) {
   localStorage.setItem(PREFIXO + chave, JSON.stringify(valor));
 }
 
-// ---------- Início ----------
+// ============================================
+// Inicialização / Reset
+// ============================================
 
+// Popula o LocalStorage com os dados de seed (se ainda não fez na versão atual)
+// Chama no bootstrap da aplicação (main.jsx)
 export function iniciarDados() {
   if (ler("seedVersao", null) === SEED_VERSAO) return;
   salvar(COLECOES.UNIDADES, unidades);
@@ -50,7 +67,8 @@ export function iniciarDados() {
   salvar("seedVersao", SEED_VERSAO);
 }
 
-
+// Apaga TUDO do LocalStorage que começa com "leal:" e re-inicia com seed
+// Útil para testes ou "limpar tudo" do admin
 export function resetarTudo() {
   for (let i = localStorage.length - 1; i >= 0; i--) {
     const chave = localStorage.key(i);
@@ -59,48 +77,52 @@ export function resetarTudo() {
   iniciarDados();
 }
 
-// ---------- Listas (produtos, opções, pedidos...) ----------
+// ============================================
+// Listas genéricas (produtos, opções, pedidos...)
+// ============================================
 
-// Cria um id único para dados novos
+// Gera um ID único, curto e razoavelmente aleatório
+// Formato: base36(timestamp) + 4 chars aleatórios. Ex.: "l8k3j2-m9x1"
 export function gerarId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-// Devolve a lista inteira. Ex.: listar(COLECOES.PRODUTOS)
+// Devolve a lista completa de uma coleção
 export function listar(colecao) {
   return ler(colecao, []);
 }
 
-// Devolve um item pelo id, ou undefined se não existir
+// Busca um item pelo ID numa coleção
 export function buscarPorId(colecao, id) {
   return listar(colecao).find((item) => item.id === id);
 }
 
-// Salva um item (novo ou existente) se for novo cria a id,se for existente substitui o item antigo. Retorna o item salvo (com id)
+// Salva (cria ou atualiza) um item numa coleção
+// Se `item.id` existe → atualiza (substitui)
+// Se não existe → gera ID novo e insere no final
 export function salvarItem(colecao, item) {
   const lista = listar(colecao);
   const itemSalvo = item.id ? item : { ...item, id: gerarId() };
   const posicao = lista.findIndex((existente) => existente.id === itemSalvo.id);
   if (posicao >= 0) {
-    lista[posicao] = itemSalvo;
+    lista[posicao] = itemSalvo; // atualiza
   } else {
-    lista.push(itemSalvo);
+    lista.push(itemSalvo); // insere novo
   }
   salvar(colecao, lista);
   return itemSalvo;
 }
 
-// Remove um item pelo id
+// Remove um item da coleção pelo ID
 export function removerItem(colecao, id) {
-  salvar(
-    colecao,
-    listar(colecao).filter((item) => item.id !== id),
-  );
+  salvar(colecao, listar(colecao).filter((item) => item.id !== id));
 }
 
-// ---------- Unidade escolhida pelo cliente ----------
+// ============================================
+// Unidade escolhida pelo cliente (persiste entre abas)
+// ============================================
 
-// Devolve o id da unidade (ex.: 'beira-rio') ou null se ainda não escolheu
+// Devolve o ID da unidade selecionada pelo cliente
 export function getUnidadeSelecionada() {
   return ler("unidadeSelecionada", null);
 }
@@ -109,7 +131,9 @@ export function setUnidadeSelecionada(unidadeId) {
   salvar("unidadeSelecionada", unidadeId);
 }
 
-// ---------- Carrinho ----------
+// ============================================
+// Carrinho (sessão do cliente)
+// ============================================
 
 export function getCarrinho() {
   return ler("carrinho", []);
@@ -122,5 +146,6 @@ export function salvarCarrinho(itens) {
 export function limparCarrinho() {
   salvar("carrinho", []);
 }
- 
 
+// TODO: quando tiver backend real, trocar isso por chamadas de API
+// FIXME: race condition se duas abas tentarem salvar ao mesmo tempo
