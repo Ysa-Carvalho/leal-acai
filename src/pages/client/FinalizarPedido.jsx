@@ -1,15 +1,12 @@
 import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import Input from "../../components/atoms/Input/Input";
 import Button from "../../components/atoms/Button/Button";
 import {
   getCarrinho,
-  salvarCarrinho,
   limparCarrinho,
   salvarItem,
   buscarPorId,
-  listar,
-  gerarId,
   COLECOES,
 } from "../../services/storage";
 import { STATUS_PEDIDO } from "../../data/modelos";
@@ -37,37 +34,6 @@ export default function FinalizarPedido() {
 
   const itens = carrinho.map(detalharItem).filter(Boolean);
   const total = itens.reduce((soma, item) => soma + item.subtotal, 0);
-
-  // TEMPORÁRIO: apagar quando o cardápio do Wallace preencher o carrinho
-  function adicionarItemTeste() {
-    const produtos = listar(COLECOES.PRODUTOS);
-    const produto =
-      produtos.find((p) => p.unidadeId === unidadeId) ?? produtos[0];
-
-    const creme = listar(COLECOES.OPCOES)
-      .filter(
-        (o) => o.unidadeId === produto.unidadeId && o.grupoId === "cremes",
-      )
-      .slice(0, 1);
-
-    const novo = {
-      idItem: gerarId(),
-      produtoId: produto.id,
-      tamanhoId: produto.tamanhos[0].id,
-      escolhas: {
-        cremes: creme.map((o) => o.id),
-        acompanhamentos: [],
-        frutas: [],
-        coberturas: [],
-      },
-      quantidade: 1,
-      observacao: "",
-    };
-
-    const novoCarrinho = [...carrinho, novo];
-    salvarCarrinho(novoCarrinho);
-    setCarrinho(novoCarrinho);
-  }
 
   // Roda a cada tecla no CEP. Com 8 números, consulta o ViaCEP
   async function aoDigitarCep(evento) {
@@ -259,7 +225,9 @@ export default function FinalizarPedido() {
           <h2 className={styles.resumoTitulo}>Seu pedido</h2>
 
           {itens.length === 0 && (
-            <p className={styles.vazio}>Seu carrinho está vazio.</p>
+            <p className={styles.vazio}>
+              Seu carrinho está vazio. <Link to="/">Ver cardápio</Link>
+            </p>
           )}
 
           {itens.map((item) => (
@@ -285,15 +253,6 @@ export default function FinalizarPedido() {
             <span className={styles.erroCarrinho}>{erros.carrinho}</span>
           )}
         </section>
-
-        <Button
-          type="button"
-          variant="secondary"
-          fullWidth
-          onClick={adicionarItemTeste}
-        >
-          [TESTE] Adicionar item de mentira
-        </Button>
 
         <Button type="submit" fullWidth>
           Continuar
