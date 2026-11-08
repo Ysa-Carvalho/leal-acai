@@ -15,6 +15,7 @@ import styles from './AdminTemplate.module.css'
 const links = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/produtos', label: 'Produtos' },
+  { to: '/admin/pedidos', label: 'Pedidos' },
   { to: '/admin/categorias', label: 'Categorias' },
   { to: '/admin/configuracoes', label: 'Configurações' },
 ]
@@ -34,6 +35,7 @@ function obterTituloPagina(pathname) {
   if (pathname.startsWith('/admin/produtos/novo')) return 'Novo produto'
   if (pathname.startsWith('/admin/produtos/') && pathname.includes('/editar')) return 'Editar produto'
   if (pathname.startsWith('/admin/produtos')) return 'Produtos'
+  if (pathname.startsWith('/admin/pedidos')) return 'Pedidos'
   if (pathname.startsWith('/admin/categorias')) return 'Categorias'
   if (pathname.startsWith('/admin/configuracoes')) return 'Configurações'
   return 'Admin'
