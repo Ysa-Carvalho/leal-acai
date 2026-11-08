@@ -227,8 +227,8 @@ export default function Pedidos() {
           <div className={styles.cartaoCliente}>
             <div className={styles.clienteInfo}>
               <strong className={styles.clienteNome}>{pedido.cliente?.nome || 'Cliente não identificado'}</strong>
-              {pedido.cliente?.telefone && (
-                <span className={styles.clienteTelefone}>{pedido.cliente.telefone}</span>
+              {pedido.cliente?.whatsapp && (
+                <span className={styles.clienteTelefone}>{pedido.cliente.whatsapp}</span>
               )}
             </div>
             <div className={styles.cartaoResumo}>
@@ -258,28 +258,21 @@ export default function Pedidos() {
                       <dd>{pedido.cliente.nome}</dd>
                     </>
                   )}
-                  {pedido.cliente?.telefone && (
+                  {pedido.cliente?.whatsapp && (
                     <>
-                      <dt>Telefone</dt>
-                      <dd>{pedido.cliente.telefone}</dd>
+                      <dt>WhatsApp</dt>
+                      <dd>{pedido.cliente.whatsapp}</dd>
                     </>
                   )}
-                  {pedido.cliente?.email && (
-                    <>
-                      <dt>E-mail</dt>
-                      <dd>{pedido.cliente.email}</dd>
-                    </>
-                  )}
-                  {pedido.cliente?.endereco && (
+                  {pedido.cliente?.rua && (
                     <>
                       <dt>Endereço</dt>
                       <dd className={styles.enderecoCompleto}>
-                        {pedido.cliente.endereco.logradouro || ''}
-                        {pedido.cliente.endereco.numero && `, ${pedido.cliente.endereco.numero}`}
-                        {pedido.cliente.endereco.complemento && ` - ${pedido.cliente.endereco.complemento}`}
-                        {pedido.cliente.endereco.bairro && ` - ${pedido.cliente.endereco.bairro}`}
-                        {pedido.cliente.endereco.cidade && ` - ${pedido.cliente.endereco.cidade}/${pedido.cliente.endereco.uf}`}
-                        {pedido.cliente.endereco.cep && ` - CEP ${pedido.cliente.endereco.cep}`}
+                        {pedido.cliente.rua || ''}
+                        {pedido.cliente.numero && `, ${pedido.cliente.numero}`}
+                        {pedido.cliente.complemento && ` - ${pedido.cliente.complemento}`}
+                        {pedido.cliente.bairro && ` - ${pedido.cliente.bairro}`}
+                        {pedido.cliente.cep && ` - CEP ${pedido.cliente.cep}`}
                       </dd>
                     </>
                   )}
@@ -300,12 +293,12 @@ export default function Pedidos() {
                     <li key={idx} className={styles.itemPedido}>
                       <div className={styles.itemInfo}>
                         <strong className={styles.itemNome}>
-                          {item.produtoNome || 'Produto'}
-                          {item.tamanhoNome && <span className={styles.itemTamanho}> · {item.tamanhoNome}</span>}
+                          {item.nomeProduto || 'Produto'}
+                          {item.nomeTamanho && <span className={styles.itemTamanho}> · {item.nomeTamanho}</span>}
                         </strong>
-                        {item.opcoesSelecionadas?.length && (
+                        {item.escolhas?.length && (
                           <span className={styles.itemOpcoes}>
-                            {item.opcoesSelecionadas.map((o) => o.nome).join(', ')}
+                            {item.escolhas.join(', ')}
                           </span>
                         )}
                         {item.observacao && (
@@ -316,7 +309,7 @@ export default function Pedidos() {
                         {item.quantidade > 1 && (
                           <span className={styles.itemQtd}>{item.quantidade}x</span>
                         )}
-                        <span className={styles.itemPreco}>{fmtBRL(item.precoTotal || item.preco)}</span>
+                        <span className={styles.itemPreco}>{fmtBRL(item.precoUnitario * item.quantidade)}</span>
                       </div>
                     </li>
                   ))}
@@ -327,35 +320,9 @@ export default function Pedidos() {
               <div className={styles.detalhesBloco}>
                 <h4 className={styles.detalhesTitulo}>Resumo</h4>
                 <dl className={styles.detalhesLista}>
-                  <dt>Subtotal</dt>
-                  <dd>{fmtBRL(pedido.subtotal)}</dd>
-                  {pedido.taxaEntrega && pedido.taxaEntrega > 0 && (
-                    <>
-                      <dt>Taxa de entrega</dt>
-                      <dd>{fmtBRL(pedido.taxaEntrega)}</dd>
-                    </>
-                  )}
-                  {pedido.desconto && pedido.desconto > 0 && (
-                    <>
-                      <dt>Desconto</dt>
-                      <dd className={styles.valorNegativo}>- {fmtBRL(pedido.desconto)}</dd>
-                    </>
-                  )}
                   <dt className={styles.totalLabel}>Total</dt>
                   <dd className={styles.totalValor}>{fmtBRL(pedido.total)}</dd>
                 </dl>
-
-                <div className={styles.metodoPagamento}>
-                  <dt>Pagamento</dt>
-                  <dd>
-                    <span className={`${styles.metodoTag} ${styles[`metodo-${pedido.metodoPagamento || 'nao-informado'}`]}`}>
-                      {pedido.metodoPagamento === 'pix' ? 'PIX' :
-                       pedido.metodoPagamento === 'cartao' ? 'Cartão' :
-                       pedido.metodoPagamento === 'dinheiro' ? 'Dinheiro' :
-                       'Não informado'}
-                    </span>
-                  </dd>
-                </div>
               </div>
             </div>
 
