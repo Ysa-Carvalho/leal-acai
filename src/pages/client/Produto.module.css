@@ -1,0 +1,59 @@
+.container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  color: var(--color-text);
+  font-family: var(--font-main);
+}
+
+.container h1 {
+  margin-bottom: var(--space-4);
+  color: var(--color-accent);
+  font-size: 28px;
+}
+
+.container > p {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.container h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  color: var(--color-text-soft);
+  font-size: 20px;
+}
+
+.container ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary-dark);
+  border-radius: var(--radius-md);
+}
+
+.container li {
+  color: var(--color-text-muted);
+}
+
+.container label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.container input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary-light);
+  cursor: pointer;
+}
+
+.container button {
+  margin-top: var(--space-6);
+}
