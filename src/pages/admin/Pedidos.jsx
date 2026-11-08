@@ -148,15 +148,15 @@ export default function Pedidos() {
   }, [pedidos, unidadeId])
 
   // Chip de filtro de status
-  const ChipStatus = ({ status, ativo, onClick }) => (
+  const ChipStatus = ({ status, ativo, onClick, children }) => (
     <button
       type="button"
-      className={`${styles.chip} ${ativo ? styles.chipAtivo : ''} ${styles[`chip-${STATUS_THEME[status]}`]}`}
+      className={`${styles.chip} ${ativo ? styles.chipAtivo : ''} ${status ? styles[`chip-${STATUS_THEME[status]}`] : ''}`}
       onClick={onClick}
       aria-pressed={ativo}
     >
-      <span>{LABEL_STATUS[status]}</span>
-      {(contagemPorStatus[status] || 0) > 0 && (
+      {children ?? <span>{LABEL_STATUS[status]}</span>}
+      {status && (contagemPorStatus[status] || 0) > 0 && (
         <span className={styles.chipContagem}>{contagemPorStatus[status]}</span>
       )}
     </button>
