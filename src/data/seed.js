@@ -5,7 +5,7 @@
 // Se você mudar qualquer dado deste arquivo, some 1 neste número.
 // Assim o app percebe a mudança e recarrega o cardápio.
 
-export const SEED_VERSAO = 1;
+export const SEED_VERSAO = 3;
 
 export const unidades = [
   {
@@ -48,6 +48,7 @@ function tamanho(gramas, preco, cremes, acompanhamentos, frutas, coberturas) {
     limites: { cremes, acompanhamentos, frutas, coberturas },
     opcoesBloqueadas: [],
     ativo: true,
+    imagem: `/imagens/cardapio/acai-${gramas}.jpg`,
   };
 }
 
@@ -176,8 +177,8 @@ function montarProdutos(unidadeId) {
         tamanho(500, 21.5, 2, 4, 2, 2),
         tamanho(600, 25.8, 2, 4, 2, 2),
         tamanho(700, 30.1, 2, 4, 2, 2),
-        tamanho(800, 34.4, 2, 4, 2, 2),
-        tamanho(900, 38.7, 2, 4, 2, 2),
+        tamanho(800, 34.4, 3, 5, 3, 2),
+        tamanho(900, 38.7, 3, 5, 3, 2),
         tamanho(1000, 42.99, 3, 5, 3, 2),
       ],
     },
