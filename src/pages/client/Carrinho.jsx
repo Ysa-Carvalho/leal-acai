@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useOutletContext } from "react-router-dom"
 import { getCarrinho, salvarCarrinho } from "../../services/storage.js"
 import { detalharItem, formatarPreco } from "../../utils/carrinho.js"
 import Button from "../../components/atoms/Button/Button.jsx"
@@ -8,6 +8,7 @@ import styles from "./Carrinho.module.css"
 
 
 export default function Carrinho() {
+  const { atualizarQuantidadeCarrinho } = useOutletContext()
    const [itens, setItens] = useState(() => getCarrinho())
    const navigate = useNavigate()
    const itensDetalhados = itens
@@ -17,6 +18,7 @@ export default function Carrinho() {
     function atualizarCarrinho(novaLista) {
       salvarCarrinho(novaLista)
       setItens(novaLista)
+      atualizarQuantidadeCarrinho()
     }
     
     function aumentarQuantidade(itemId) {
@@ -76,6 +78,13 @@ export default function Carrinho() {
                : "Nenhuma"}
             </p>
 
+            <p>
+              Colher descartável: {item.colherDescartavel === "sim" ? "Sim" : "Não"}
+            </p>
+
+            {item.observacao && (
+              <p>Observação: {item.observacao}</p>
+            )}
             
 
             <div>

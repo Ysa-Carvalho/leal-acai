@@ -1,6 +1,6 @@
 import { useNavigate, useOutletContext } from "react-router-dom"
 import ProductCard from "../../components/molecules/ProductCard"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import {
     listar,
     COLECOES,
@@ -13,6 +13,29 @@ export default function Cardapio() {
       const { unidadeId } = useOutletContext()
       const produtos = listar(COLECOES.PRODUTOS)
       const [tamanhoSelecionado, setTamanhoSelecionado] = useState("todos")
+      const filtrosRef = useRef(null)
+
+      const arrastando = useRef(false)
+      const inicioX = useRef(0)
+      const scrollInicial = useRef(0)
+
+      function iniciarArraste(e) {
+        arrastando.current = true
+        inicioX.current = e.pageX
+        scrollInicial.current = filtrosRef.current.scrollLeft
+      }
+
+      function moverArraste(e) {
+        if (!arrastando.current) return
+
+        const distancia = e.pageX - inicioX.current
+
+        filtrosRef.current.scrollLeft = scrollInicial.current - distancia
+      }
+
+      function pararArraste() {
+        arrastando.current = false
+      }
 
       const tamanhosDisponiveis = [
           ...new Map(
@@ -43,10 +66,17 @@ export default function Cardapio() {
       )
 
   return (
-        <main>
+        <main className={styles.container}>
           <h1>Cardápio</h1>
 
-          <div className={styles.filtrosTamanho}>
+          <div 
+              className={styles.filtrosTamanho}
+              ref={filtrosRef}
+              onMouseDown={iniciarArraste}
+              onMouseMove={moverArraste}
+              onMouseUp={pararArraste}
+              onMouseLeave={pararArraste}
+          >
               <button
                   className={tamanhoSelecionado === "todos" ? styles.ativo : ""}
                   onClick={() => setTamanhoSelecionado("todos")}

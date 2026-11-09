@@ -1,43 +1,54 @@
 .card {
     display: flex;
-    align-items: center;
-    gap: var(--space-3);
+    flex-direction: column;
     width: 100%;
-    padding: var(--space-3);
-
+    overflow: hidden;
     background: var(--color-surface);
     color: var(--color-text);
-
     border: 1px solid var(--color-surface-alt);
     border-radius: var(--radius-md);
-
     margin-bottom: var(--space-3);
+}
+
+.midia {
+    position: relative;
+    width: 100%;
 }
 
 .imagem,
 .imagemPlaceholder {
-    width: 130px;
-    height: 130px;
-    flex-shrink: 0;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: var(--radius-sm);
 }
 
 .imagemPlaceholder {
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: var(--color-surface-alt);
     color: var(--color-text-muted);
     font-size: 12px;
+}
+
+.etiqueta {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-header);
+    color: var(--color-text);
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .conteudo {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    flex: 1;
+    padding: var(--space-3);
     min-width: 0;
 }
 
@@ -59,6 +70,9 @@
 }
 
 .limites {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
     background: var(--color-surface-alt);
     padding: var(--space-2);
     border-radius: var(--radius-sm);
@@ -71,13 +85,39 @@
 }
 
 .limites ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
     margin: 0;
-    padding-left: var(--space-4);
-    font-size: 11px;
-    color: var(--color-text-muted);
+    padding: 0;
+    list-style: none;
 }
 
 .limites li {
-    margin-bottom: var(--space-1);
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.cremes {
+    background: #352b45;
+    color: #c9a7ff;
+}
+
+.acompanhamentos {
+    background: #203c38;
+    color: #83d9b0;
+}
+
+.frutas {
+    background: #493a25;
+    color: #f2c879;
+}
+
+.coberturas {
+    background: #26394d;
+    color: #91c5f5;
 }
 

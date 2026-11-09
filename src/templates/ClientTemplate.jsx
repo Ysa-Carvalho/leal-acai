@@ -1,17 +1,35 @@
 import { useState } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { House, ShoppingCart } from "lucide-react";
 import SeletorUnidade from "../components/organisms/SeletorUnidade/SeletorUnidade";
 import {
   listar,
   getUnidadeSelecionada,
   setUnidadeSelecionada,
+  getCarrinho,
   COLECOES,
 } from "../services/storage";
+
+import styles from "./ClientTemplate.module.css";
 
 export default function ClientTemplate() {
   const [unidadeSalva, setUnidadeSalva] = useState(() =>
     getUnidadeSelecionada(),
   );
+
+  const [quantidadeCarrinho, setQuantidadeCarrinho] = useState(() =>
+  getCarrinho().reduce(
+    (total, item) => total + item.quantidade,
+    0
+  )
+);
+function atualizarQuantidadeCarrinho() {
+  const total = getCarrinho().reduce(
+    (soma, item) => soma + item.quantidade,
+    0
+  )
+  setQuantidadeCarrinho(total)
+}
 
   const unidades = listar(COLECOES.UNIDADES).filter((u) => u.ativa);
   const unidadeAtual = unidades.find((u) => u.id === unidadeSalva);
@@ -25,19 +43,43 @@ export default function ClientTemplate() {
   }
 
   return (
-    <div>
-      <header>
-        <Link to="/">Cardápio</Link>
-        <Link to="/carrinho">Carrinho</Link>
+    <div className={styles.container}>
+      <header className={styles.header}>
+       
         <SeletorUnidade
           unidades={unidades}
           unidadeAtual={unidadeAtual}
           onEscolher={escolherUnidade}
         />
       </header>
-      <main>
-        <Outlet key={unidadeId} context={{ unidadeId }} />
+      <main className={styles.conteudo}>
+        <Outlet key={unidadeId} context={{ unidadeId, atualizarQuantidadeCarrinho }} />
       </main>
+      <nav className={styles.bottomMenu}>
+        <NavLink 
+           to="/"
+           className={({ isActive }) => isActive ? styles.ativo : ""}
+        >
+           <House size={22} />
+           <span>Cardápio</span>
+        </NavLink>
+
+        <NavLink 
+           to="/carrinho"
+           className={({ isActive }) => isActive ? styles.ativo : ""}
+        >
+          <span className={styles.iconeCarrinho}>
+            <ShoppingCart size={22} />
+
+            {quantidadeCarrinho > 0 && (
+              <span className={styles.contadorCarrinho}>
+                {quantidadeCarrinho}
+              </span>
+            )}
+          </span>
+           <span>Carrinho</span>
+        </NavLink>
+      </nav>
     </div>
   );
 }

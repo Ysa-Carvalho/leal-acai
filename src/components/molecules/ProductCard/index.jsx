@@ -2,20 +2,23 @@ import styles from "./ProductCard.module.css"
 import Button from "../../atoms/Button/Button.jsx"
 
 export default function ProductCard({ produto, tamanho, onMontar }) {
+    const foto = tamanho.imagem || produto.imagem
     return(
         <article className={styles.card}>
-            {produto.imagem ? (
-                <img
-                    src={produto.imagem}
-                    alt={produto.nome}
+           <div className={styles.midia}>
+                {foto ? (
+                    <img
+                    src={foto}
+                    alt={`${produto.nome} ${tamanho.nome}`}
                     className={styles.imagem}
-                />
-            ) : (
-                <div className={styles.imagemPlaceholder}>
-                  Imagem em breve
-                </div>
-            )
-        }
+                    />
+                ) : (
+                    <div className={styles.imagemPlaceholder}>
+                    Imagem em breve
+                    </div>
+                )}
+                <span className={styles.etiqueta}>{tamanho.nome}</span>
+            </div>
             <div className={styles.conteudo}>
                 <h3>
                      {produto.nome} {tamanho.nome}
@@ -36,19 +39,19 @@ export default function ProductCard({ produto, tamanho, onMontar }) {
                     <h4>Incluso neste Açaí:</h4>
 
                     <ul>
-                        <li>
+                        <li className={styles.cremes}>
                             <strong>{tamanho.limites.cremes}</strong>{" "}
                             {tamanho.limites.cremes === 1 ? "creme" : "cremes"}
                         </li>
-                        <li>
+                        <li className={styles.acompanhamentos}>
                             <strong>{tamanho.limites.acompanhamentos}</strong>{" "}
                             {tamanho.limites.acompanhamentos === 1 ? "acompanhamento" : "acompanhamentos"}
                         </li>
-                        <li>
+                        <li className={styles.frutas}>
                             <strong>{tamanho.limites.frutas}</strong>{" "}
                             {tamanho.limites.frutas === 1 ? "fruta" : "frutas"}
                         </li>
-                        <li>
+                        <li className={styles.coberturas}>
                             <strong>{tamanho.limites.coberturas}</strong>{" "}
                             {tamanho.limites.coberturas === 1 ? "cobertura" : "coberturas"}
                         </li>
