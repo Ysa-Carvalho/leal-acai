@@ -1,0 +1,286 @@
+/**
+ * Layout do admin — topo fixo com seletor de unidade (pílula), sidebar desktop, menu fixo mobile (bottom), container 720px.
+ * Tokens: --color-bg, --color-surface, --color-surface-alt, --color-primary, --color-primary-light,
+ * --color-primary-dark, --color-text, --color-text-muted, --color-text-on-primary,
+ * --color-header, --color-dock, --radius-md, --radius-full, --space-1 a --space-8, --font-main
+ */
+
+/* Layout base */
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+}
+
+/* ===== TOPO FIXO ===== */
+.topo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-header);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-surface-alt);
+  box-sizing: border-box;
+}
+
+.tituloTopo {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+}
+
+/* Seletor de unidade (pílula) — igual ao cardápio */
+.seletorWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.seletorUnidade {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+}
+.seletorUnidade:hover {
+  background: var(--color-surface-alt);
+  border-color: var(--color-primary-light);
+}
+.seletorUnidade:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+.seletorTexto strong {
+  font-weight: 700;
+}
+
+.seletorSeta {
+  font-size: 0.625rem;
+  color: var(--color-text-muted);
+  transition: transform 0.2s;
+}
+.seletorUnidade[aria-expanded="true"] .seletorSeta {
+  transform: rotate(180deg);
+}
+
+/* Dropdown do seletor */
+.seletorMenu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  min-width: 180px;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  list-style: none;
+  margin: 0;
+  z-index: 200;
+  animation: menuIn 0.15s ease-out;
+}
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.seletorOpcao {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seletorOpcao:hover {
+  background: var(--color-surface-alt);
+}
+.seletorOpcaoAtiva {
+  background: var(--color-primary-dark);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Overlay para fechar dropdown no mobile */
+.overlayFechado {
+  display: none;
+}
+.overlayAberto {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: transparent; /* invisível, só captura clique */
+}
+
+/* ===== SIDEBAR DESKTOP (apenas telas grandes) ===== */
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  padding: calc(var(--space-4) + 60px) var(--space-4) var(--space-6); /* espaço pro topo fixo (altura header ~60px) */
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-surface-alt);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-family: var(--font-main);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+.link:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+.active {
+  background: var(--color-primary-dark);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ===== CONTEÚDO PRINCIPAL ===== */
+.content {
+  flex: 1;
+  padding: calc(var(--space-4) + 60px) var(--space-4) var(--space-8); /* topo fixo + espaço */
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center; /* centraliza o container */
+}
+
+.container {
+  width: 100%;
+  max-width: 720px; /* limite igual ao cardápio */
+  box-sizing: border-box;
+}
+
+/* ===== MENU FIXO INFERIOR (mobile) ===== */
+.bottomMenu {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--color-dock);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--color-surface-alt);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+  padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+}
+
+.bottomMenuItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-main);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.bottomMenuItem:hover,
+.bottomMenuItemActive {
+  color: var(--color-primary);
+}
+.bottomMenuItemActive {
+  font-weight: 700;
+}
+
+/* ===== RESPONSIVO ===== */
+@media (max-width: 700px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .topo {
+    padding: var(--space-2) var(--space-3);
+  }
+  .tituloTopo {
+    font-size: 1rem;
+    max-width: 55%;
+  }
+  .seletorUnidade {
+    padding: var(--space-1) var(--space-3);
+    font-size: 0.8125rem;
+  }
+
+  /* Sidebar DESKTOP escondida no mobile */
+  .sidebar {
+    display: none;
+  }
+
+  /* Menu inferior visível no mobile */
+  .bottomMenu {
+    display: flex;
+  }
+
+  .content {
+    padding: calc(var(--space-4) + 56px) var(--space-3) calc(var(--space-4) + 80px); /* topo + menu inferior */
+  }
+  .container {
+    padding-bottom: var(--space-4);
+  }
+}
+
+@media (min-width: 720px) {
+  .content {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
