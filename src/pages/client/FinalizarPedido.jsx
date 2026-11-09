@@ -134,7 +134,7 @@ export default function FinalizarPedido() {
 
   if (pedidoSalvo) {
     return (
-      <main className={styles.pagina}>
+      <section className={styles.pagina}>
         <section className={styles.cartao}>
           <h1 className={styles.titulo}>Pedido salvo!</h1>
           <p className={styles.subtitulo}>Número: {pedidoSalvo.id}</p>
@@ -149,12 +149,12 @@ export default function FinalizarPedido() {
             Enviar pelo WhatsApp
           </Button>
         </section>
-      </main>
+      </section>
     );
   }
 
   return (
-    <main className={styles.pagina}>
+    <section className={styles.pagina}>
       <form className={styles.cartao} onSubmit={enviar} noValidate>
         <h1 className={styles.titulo}>Finalizar pedido</h1>
         <p className={styles.subtitulo}>Conta pra gente quem você é</p>
@@ -260,6 +260,6 @@ export default function FinalizarPedido() {
           Continuar
         </Button>
       </form>
-    </main>
+    </section>
   );
 }
