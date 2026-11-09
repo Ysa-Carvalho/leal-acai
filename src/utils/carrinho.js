@@ -26,6 +26,8 @@ export function detalharItem(item) {
     nomeTamanho: tamanho.nome,
     escolhas: nomesEscolhas,
     quantidade: item.quantidade,
+    colherDescartavel: item.colherDescartavel,
+    observacao: item.observacao,
     precoUnitario,
     subtotal: precoUnitario * item.quantidade,
   };

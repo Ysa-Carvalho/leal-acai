@@ -1,0 +1,94 @@
+.container {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--color-background);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-header);
+}
+
+
+.bottomMenu {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: var(--space-3);
+  background: var(--color-dock);
+  z-index: 100;
+}
+
+.bottomMenu a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.bottomMenu a:hover {
+  color: var(--color-accent);
+}
+
+.bottomMenu svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ativo {
+  color: var(--color-accent) !important;
+}
+
+.iconeCarrinho {
+  position: relative;
+  display: inline-flex;
+}
+
+.contadorCarrinho {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e74c3c;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.conteudo {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  min-width: 0;
+}
