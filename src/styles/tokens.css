@@ -20,6 +20,9 @@
   --color-accent: #e3b5ff;
   --color-success: #4edea3;
   --color-error: #ffb4ab;
+  --color-error-light: #3a1a1a;
+  --color-warning: #ffb84d;
+  --color-text-on-primary: #ffffff;
 
   /* Header e dock (barra de baixo), com transparência */
   --color-header: rgba(28, 14, 32, 0.85);
@@ -31,6 +34,7 @@
   /* Cantos arredondados */
   --radius-sm: 8px;
   --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-full: 9999px;
 
   /* Espaçamentos (padrão nosso, não vem do Figma) */
@@ -38,6 +42,7 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
 }

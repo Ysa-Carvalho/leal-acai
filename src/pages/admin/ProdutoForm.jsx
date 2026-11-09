@@ -42,6 +42,60 @@ const GRUPOS_OPCOES = [
 // hack: usado no console pra debug rápido
 // window.__produtoFormDebug = { tamanhoVazio, GRUPOS_OPCOES };
 
+// ---- Componentes de apoio ----
+// ficam FORA da função principal de propósito: se ficarem dentro, o React recria
+// cada um a cada letra digitada e o campo perde o cursor.
+
+// Input com label + erro inline
+const Input = ({ label, type = 'text', value, onChange, placeholder, required, error: inputError, ...props }) => (
+  <label className={styles.label}>
+    {label}
+    <input
+      type={type}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      required={required}
+      className={`${styles.input} ${inputError ? styles.inputError : ''}`}
+      {...props}
+    />
+    {inputError && <span className={styles.inputErrorText}>{inputError}</span>}
+  </label>
+)
+
+// Select com label
+const Select = ({ label, value, onChange, options, required }) => (
+  <label className={styles.label}>
+    {label}
+    <select value={value} onChange={onChange} className={styles.select} required={required}>
+      {options.map((opt) => (
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
+        </option>
+      ))}
+    </select>
+  </label>
+)
+
+// Checkbox toggle animado (para ativo/desativo)
+const Toggle = ({ checked, onChange, label, disabled }) => (
+  <label className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`} disabled={disabled}>
+    <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
+    <span className={styles.toggleThumb}></span>
+    <span className={styles.toggleLabel}>{label}</span>
+  </label>
+)
+
+// Botão base
+const Botao = ({ children, variant = 'primary', onClick, disabled, type = 'button', className = '' }) => {
+  const base = `${styles.botao} ${styles[`botao${variant.charAt(0).toUpperCase() + variant.slice(1)}`]} ${className}`
+  return (
+    <button type={type} className={base} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  )
+}
+
 export default function ProdutoForm() {
   const { id } = useParams()           // undefined = novo, string = editar
   const navigate = useNavigate()
@@ -387,58 +441,6 @@ export default function ProdutoForm() {
       removerItem(COLECOES.PRODUTOS, id)
       navigate('/admin/produtos')
     }
-  }
-
-  // ---- Render helpers ----
-
-  // Input com label + erro inline
-  const Input = ({ label, type = 'text', value, onChange, placeholder, required, error: inputError, ...props }) => (
-    <label className={styles.label}>
-      {label}
-      <input
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        required={required}
-        className={`${styles.input} ${inputError ? styles.inputError : ''}`}
-        {...props}
-      />
-      {inputError && <span className={styles.inputErrorText}>{inputError}</span>}
-    </label>
-  )
-
-  // Select com label
-  const Select = ({ label, value, onChange, options, required }) => (
-    <label className={styles.label}>
-      {label}
-      <select value={value} onChange={onChange} className={styles.select} required={required}>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
-
-  // Checkbox toggle animado (para ativo/desativo)
-  const Toggle = ({ checked, onChange, label, disabled }) => (
-    <label className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`} disabled={disabled}>
-      <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
-      <span className={styles.toggleThumb}></span>
-      <span className={styles.toggleLabel}>{label}</span>
-    </label>
-  )
-
-  // Botão base
-  const Botao = ({ children, variant = 'primary', onClick, disabled, type = 'button', className = '' }) => {
-    const base = `${styles.botao} ${styles[`botao${variant.charAt(0).toUpperCase() + variant.slice(1)}`]} ${className}`
-    return (
-      <button type={type} className={base} onClick={onClick} disabled={disabled}>
-        {children}
-      </button>
-    )
   }
 
   // ---- Render principal ----

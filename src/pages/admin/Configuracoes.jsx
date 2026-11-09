@@ -35,6 +35,146 @@ const mascararWhatsapp = (v) => {
   return formatarWhatsapp(n)
 }
 
+// ---- Componentes de apoio ----
+// Ficam FORA da função principal de propósito: se ficarem dentro, o React recria
+// cada um a cada letra digitada e o campo perde o cursor.
+
+// Input padrão
+const Input = ({ label, type = 'text', value, onChange, placeholder, required, fullWidth, maxLength }) => (
+  <label className={`${styles.label} ${fullWidth ? styles.labelFull : ''}`}>
+    {label}
+    <input
+      type={type}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      required={required}
+      maxLength={maxLength}
+      className={styles.input}
+    />
+  </label>
+)
+
+// Toggle animado
+const Toggle = ({ checked, onChange, label, disabled }) => (
+  <label className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`} disabled={disabled}>
+    <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
+    <span className={styles.toggleThumb}></span>
+    <span className={styles.toggleLabel}>{label}</span>
+  </label>
+)
+
+// Botão base
+const Botao = ({ children, variant = 'primary', onClick, type = 'button', fullWidth }) => (
+  <button
+    type={type}
+    className={`${styles.botao} ${styles[`botao${variant.charAt(0).toUpperCase() + variant.slice(1)}`]} ${fullWidth ? styles.botaoFull : ''}`}
+    onClick={onClick}
+  >
+    {children}
+  </button>
+)
+
+// Card de loja (dados gerais, não muda ao trocar de unidade)
+const LojaCard = ({ loja, updateLoja }) => (
+  <div className={styles.fieldset}>
+    <h3 className={styles.cardTitle}>
+      <span className={styles.legendIcon}>🏪</span>
+      Dados da Loja
+    </h3>
+
+    <Input
+      label="Nome do estabelecimento *"
+      value={loja.nome}
+      onChange={(e) => updateLoja('nome', e.target.value)}
+      placeholder="Ex: Leal Açaí"
+      required
+    />
+
+    <label className={styles.label}>
+      Logo (URL da imagem)
+      <div className={styles.imagemWrapper}>
+        <input
+          type="text"
+          value={loja.logo}
+          onChange={(e) => updateLoja('logo', e.target.value)}
+          className={styles.input}
+          placeholder="https://exemplo.com/logo.png"
+        />
+        {loja.logo && (
+          <div className={styles.imagemPreview}>
+            <img src={loja.logo} alt="Preview do logo" onError={(e) => { e.target.style.display = 'none'; }} />
+            <span className={styles.previewLabel}>Preview</span>
+          </div>
+        )}
+      </div>
+      <p className={styles.helpText}>Use uma URL de imagem (não base64). O LocalStorage tem limite ~5 MB.</p>
+    </label>
+
+    <label className={`${styles.label} ${styles.labelFull}`}>
+      Informações básicas
+      <textarea
+        value={loja.info}
+        onChange={(e) => updateLoja('info', e.target.value)}
+        className={styles.textarea}
+        placeholder="Descrição curta do estabelecimento..."
+        rows={3}
+      />
+    </label>
+  </div>
+)
+
+// Card de unidade (apenas a selecionada)
+const UnidadeCard = ({ unidade, updateUnidade, toggleUnidadeAtiva }) => (
+  <div className={styles.fieldset}>
+    <h3 className={styles.cardTitle}>
+      <span className={styles.legendIcon}>🏪</span>
+      {unidade.nome}
+    </h3>
+
+    <div className={styles.unidadeHeader}>
+      <Toggle
+        checked={unidade.ativa !== false}
+        onChange={() => toggleUnidadeAtiva(unidade.id)}
+        label={unidade.ativa !== false ? 'Unidade ativa' : 'Unidade inativa'}
+      />
+    </div>
+
+    <Input
+      label="Nome da unidade"
+      value={unidade.nome}
+      onChange={(e) => updateUnidade(unidade.id, 'nome', e.target.value)}
+      placeholder="Ex: Beira Rio"
+      required
+    />
+
+    <Input
+      label="WhatsApp para receber pedidos"
+      type="tel"
+      value={mascararWhatsapp(unidade.whatsapp || '')}
+      onChange={(e) => updateUnidade(unidade.id, 'whatsapp', apenasNumeros(e.target.value))}
+      placeholder="Ex: 55 11 99999-9999"
+      maxLength={15}
+    />
+
+    <Input
+      label="Endereço completo"
+      value={unidade.endereco || ''}
+      onChange={(e) => updateUnidade(unidade.id, 'endereco', e.target.value)}
+      placeholder="Rua, número, bairro, cidade, CEP"
+      fullWidth
+    />
+
+    <Input
+      label="Horário de funcionamento"
+      value={unidade.horario || ''}
+      onChange={(e) => updateUnidade(unidade.id, 'horario', e.target.value)}
+      placeholder="Ex: Seg-Sex 10h-22h | Sáb-Dom 11h-23h"
+      fullWidth
+    />
+  </div>
+)
+
 export default function Configuracoes() {
   // Unidade selecionada vem do AdminTemplate (seletor do topo)
   const { unidadeId } = useOutletContext()
@@ -73,143 +213,6 @@ export default function Configuracoes() {
     setLoja((prev) => ({ ...prev, [field]: value }))
   }
 
-  // ---- Render helpers ----
-
-  // Input padrão
-  const Input = ({ label, type = 'text', value, onChange, placeholder, required, fullWidth }) => (
-    <label className={`${styles.label} ${fullWidth ? styles.labelFull : ''}`}>
-      {label}
-      <input
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        required={required}
-        className={styles.input}
-      />
-    </label>
-  )
-
-  // Toggle animado
-  const Toggle = ({ checked, onChange, label, disabled }) => (
-    <label className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`} disabled={disabled}>
-      <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
-      <span className={styles.toggleThumb}></span>
-      <span className={styles.toggleLabel}>{label}</span>
-    </label>
-  )
-
-  // Botão base
-  const Botao = ({ children, variant = 'primary', onClick, type = 'button', fullWidth }) => (
-    <button
-      type={type}
-      className={`${styles.botao} ${styles[`botao${variant.charAt(0).toUpperCase() + variant.slice(1)}`]} ${fullWidth ? styles.botaoFull : ''}`}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  )
-
-  // Card de loja (dados gerais — não muda ao trocar de unidade)
-  const LojaCard = () => (
-    <div className={styles.fieldset}>
-      <h3 className={styles.cardTitle}>
-        <span className={styles.legendIcon}>🏪</span>
-        Dados da Loja
-      </h3>
-
-      <Input
-        label="Nome do estabelecimento *"
-        value={loja.nome}
-        onChange={(e) => updateLoja('nome', e.target.value)}
-        placeholder="Ex: Leal Açaí"
-        required
-      />
-
-      <label className={styles.label}>
-        Logo (URL da imagem)
-        <div className={styles.imagemWrapper}>
-          <input
-            type="text"
-            value={loja.logo}
-            onChange={(e) => updateLoja('logo', e.target.value)}
-            className={styles.input}
-            placeholder="https://exemplo.com/logo.png"
-          />
-          {loja.logo && (
-            <div className={styles.imagemPreview}>
-              <img src={loja.logo} alt="Preview do logo" onError={(e) => { e.target.style.display = 'none'; }} />
-              <span className={styles.previewLabel}>Preview</span>
-            </div>
-          )}
-        </div>
-        <p className={styles.helpText}>Use uma URL de imagem (não base64). O LocalStorage tem limite ~5 MB.</p>
-      </label>
-
-      <label className={`${styles.label} ${styles.labelFull}`}>
-        Informações básicas
-        <textarea
-          value={loja.info}
-          onChange={(e) => updateLoja('info', e.target.value)}
-          className={styles.textarea}
-          placeholder="Descrição curta do estabelecimento..."
-          rows={3}
-        />
-      </label>
-    </div>
-  )
-
-  // Card de unidade (apenas a selecionada)
-  const UnidadeCard = ({ unidade }) => (
-    <div className={styles.fieldset}>
-      <h3 className={styles.cardTitle}>
-        <span className={styles.legendIcon}>🏪</span>
-        {unidade.nome}
-      </h3>
-
-      <div className={styles.unidadeHeader}>
-        <Toggle
-          checked={unidade.ativa !== false}
-          onChange={() => toggleUnidadeAtiva(unidade.id)}
-          label={unidade.ativa !== false ? 'Unidade ativa' : 'Unidade inativa'}
-        />
-      </div>
-
-      <Input
-        label="Nome da unidade"
-        value={unidade.nome}
-        onChange={(e) => updateUnidade(unidade.id, 'nome', e.target.value)}
-        placeholder="Ex: Beira Rio"
-        required
-      />
-
-      <Input
-        label="WhatsApp para receber pedidos"
-        type="tel"
-        value={mascararWhatsapp(unidade.whatsapp || '')}
-        onChange={(e) => updateUnidade(unidade.id, 'whatsapp', apenasNumeros(e.target.value))}
-        placeholder="Ex: 55 11 99999-9999"
-        maxLength={15}
-      />
-
-      <Input
-        label="Endereço completo"
-        value={unidade.endereco || ''}
-        onChange={(e) => updateUnidade(unidade.id, 'endereco', e.target.value)}
-        placeholder="Rua, número, bairro, cidade, CEP"
-        fullWidth
-      />
-
-      <Input
-        label="Horário de funcionamento"
-        value={unidade.horario || ''}
-        onChange={(e) => updateUnidade(unidade.id, 'horario', e.target.value)}
-        placeholder="Ex: Seg-Sex 10h-22h | Sáb-Dom 11h-23h"
-        fullWidth
-      />
-    </div>
-  )
-
   // Unidade atual (filtrada pelo context)
   const unidadeAtual = unidades.find((u) => u.id === unidadeId)
 
@@ -225,14 +228,18 @@ export default function Configuracoes() {
       {/* ===== DADOS DA LOJA (comum a todas as unidades) ===== */}
       <div className={styles.secao}>
         <h2 className={styles.secaoTitulo}>Dados da Loja</h2>
-        <LojaCard />
+        <LojaCard loja={loja} updateLoja={updateLoja} />
       </div>
 
       {/* ===== UNIDADE SELECIONADA ===== */}
       <div className={styles.secao}>
         <h2 className={styles.secaoTitulo}>Unidade</h2>
         {unidadeAtual ? (
-          <UnidadeCard unidade={unidadeAtual} />
+          <UnidadeCard
+            unidade={unidadeAtual}
+            updateUnidade={updateUnidade}
+            toggleUnidadeAtiva={toggleUnidadeAtiva}
+          />
         ) : (
           <p className={styles.vazio}>Unidade não encontrada.</p>
         )}
