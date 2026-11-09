@@ -32,6 +32,12 @@ export function montarMensagem(pedido) {
     if (item.escolhas.length > 0) {
       linhas.push(`   ${item.escolhas.join(", ")}`);
     }
+    if (item.colherDescartavel === "sim") {
+      linhas.push("   Colher descartável: sim");
+    }
+    if (item.observacao) {
+      linhas.push(`   Obs: ${item.observacao}`);
+    }
   });
 
   linhas.push("");

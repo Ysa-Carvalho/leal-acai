@@ -103,7 +103,7 @@ export default function Pedidos() {
       .filter((p) => p.unidadeId === unidadeId)
       .filter((p) => !busca || p.id.toLowerCase().includes(busca.toLowerCase()) ||
         (p.cliente?.nome?.toLowerCase().includes(busca.toLowerCase())) ||
-        (p.cliente?.telefone?.includes(busca)))
+        (p.cliente?.whatsapp?.includes(busca)))
       .filter((p) => !statusFiltro || p.status === statusFiltro)
       .filter((p) => {
         if (!dataInicio && !dataFim) return true
@@ -296,10 +296,13 @@ export default function Pedidos() {
                           {item.nomeProduto || 'Produto'}
                           {item.nomeTamanho && <span className={styles.itemTamanho}> · {item.nomeTamanho}</span>}
                         </strong>
-                        {item.escolhas?.length && (
+                        {item.escolhas?.length > 0 && (
                           <span className={styles.itemOpcoes}>
                             {item.escolhas.join(', ')}
                           </span>
+                        )}
+                        {item.colherDescartavel === 'sim' && (
+                          <span className={styles.itemObs}>Colher descartável: sim</span>
                         )}
                         {item.observacao && (
                           <span className={styles.itemObs}>Obs: {item.observacao}</span>

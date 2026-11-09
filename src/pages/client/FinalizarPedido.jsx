@@ -113,6 +113,8 @@ export default function FinalizarPedido() {
         escolhas: item.escolhas,
         quantidade: item.quantidade,
         precoUnitario: item.precoUnitario,
+        observacao: item.observacao,
+        colherDescartavel: item.colherDescartavel,
       })),
       total,
       status: STATUS_PEDIDO.NOVO,
