@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  background: var(--color-background);
+  background: var(--color-bg);
 }
 
 .header {
@@ -17,7 +17,6 @@
   padding: var(--space-4);
   background: var(--color-header);
 }
-
 
 .bottomMenu {
   position: fixed;
