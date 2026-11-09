@@ -132,7 +132,9 @@ export default function Produtos() {
     const preco = precoMenor(produto.tamanhos)
     const tamanhos = tamanhosAtivos(produto.tamanhos)
     const inclusos = inclusosTexto(produto.tamanhos)
-    const temImagem = produto.imagem && produto.imagem.trim()
+    // A foto fica em cada tamanho; usa a do primeiro tamanho ativo (ou a do produto, se existir)
+    const foto = (tamanhos[0]?.imagem || produto.imagem || '').trim()
+    const temImagem = Boolean(foto)
 
     return (
       <li key={produto.id} className={styles.cartao}>
@@ -140,7 +142,7 @@ export default function Produtos() {
         <div className={styles.imagemWrap}>
           {temImagem ? (
             <img
-              src={produto.imagem}
+              src={foto}
               alt={produto.nome}
               className={styles.imagem}
               loading="lazy"
