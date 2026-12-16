@@ -45,7 +45,8 @@ function atualizarQuantidadeCarrinho() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-       
+        <img src="/leal-acai-logo.svg" alt="Leal Açaí" className={styles.logo} />
+
         <SeletorUnidade
           unidades={unidades}
           unidadeAtual={unidadeAtual}

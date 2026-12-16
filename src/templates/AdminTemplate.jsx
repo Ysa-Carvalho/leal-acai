@@ -85,7 +85,10 @@ export default function AdminTemplate() {
     <div className={styles.layout}>
       {/* Topo fixo: título + seletor de unidade (pílula) */}
       <header className={styles.topo}>
-        <h1 className={styles.tituloTopo}>{tituloPagina}</h1>
+        <div className={styles.topoTitulo}>
+          <img src="/leal-acai-logo.svg" alt="Leal Açaí" className={styles.logoTopo} />
+          <h1 className={styles.tituloTopo}>{tituloPagina}</h1>
+        </div>
         {unidadesAtivas.length > 1 && (
           <div className={styles.seletorWrap}>
             <button
@@ -129,6 +132,7 @@ export default function AdminTemplate() {
 
       {/* Sidebar desktop (apenas telas grandes) */}
       <aside className={styles.sidebar} aria-label="Navegação admin">
+        <img src="/leal-acai-logo.svg" alt="Leal Açaí" className={styles.logoSidebar} />
         <nav className={styles.nav}>
           {links.map((item) => (
             <NavLink
