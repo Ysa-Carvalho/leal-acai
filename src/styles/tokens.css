@@ -1,0 +1,77 @@
+:root {
+  /* Fundo e superfícies */
+  --color-bg: #1c0e20;
+  --color-surface: #291a2d;
+  --color-surface-alt: #342438;
+  --color-input: #1e0b24;
+
+  /* Roxo principal */
+  --color-primary: #8b2fc9;
+  --color-primary-light: #9d3cf0;
+  --color-primary-dark: #6b118c;
+
+  /* Textos */
+  --color-text: #fff8ee;
+  --color-text-muted: #d0c2d5;
+  --color-text-soft: #f4dbf5;
+  --color-text-tint: #efd1ff;
+
+  /* Destaques */
+  --color-accent: #e3b5ff;
+  --color-success: #4edea3;
+  --color-error: #ffb4ab;
+  --color-error-light: #3a1a1a;
+  --color-warning: #ffb84d;
+  --color-text-on-primary: #ffffff;
+
+  /* Header e dock (barra de baixo), com transparência */
+  --color-header: rgba(28, 14, 32, 0.85);
+  --color-dock: rgba(28, 14, 32, 0.95);
+
+  /* Acentos extras: mais verde água e variações de roxo, sem azul */
+  --color-aqua: #35d0b0;
+  --color-aqua-dark: #1c8f78;
+  --color-lilac: #a97bea;
+
+  /* Categorias de opções do copo (cremes, acompanhamentos, frutas, coberturas) */
+  --color-cat-cremes-bg: #352b45;
+  --color-cat-cremes-text: #c9a7ff;
+  --color-cat-cremes-border: #59466f;
+  --color-cat-cremes-bg-selected: #49385e;
+
+  --color-cat-acompanhamentos-bg: #203c38;
+  --color-cat-acompanhamentos-text: #83d9b0;
+  --color-cat-acompanhamentos-border: #31594e;
+  --color-cat-acompanhamentos-bg-selected: #2d5148;
+
+  --color-cat-frutas-bg: #493a25;
+  --color-cat-frutas-text: #f2c879;
+  --color-cat-frutas-border: #66502f;
+  --color-cat-frutas-bg-selected: #604a2c;
+
+  --color-cat-coberturas-bg: #26394d;
+  --color-cat-coberturas-text: #91c5f5;
+  --color-cat-coberturas-border: #385675;
+  --color-cat-coberturas-bg-selected: #304b68;
+
+  /* Selo de contagem do carrinho */
+  --color-badge: #e74c3c;
+
+  /* Fonte */
+  --font-main: "Plus Jakarta Sans", sans-serif;
+
+  /* Cantos arredondados */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Espaçamentos (padrão nosso, não vem do Figma) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+}

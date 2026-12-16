@@ -1,0 +1,123 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-surface-alt);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+}
+
+.midia {
+    position: relative;
+    width: 100%;
+}
+
+.imagem,
+.imagemPlaceholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.imagemPlaceholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface-alt);
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.etiqueta {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-header);
+    color: var(--color-text);
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    min-width: 0;
+}
+
+.conteudo h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--color-text);
+}
+
+.descricao {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.preco {
+    color: var(--color-success);
+    font-size: 17px;
+}
+
+.limites {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    background: var(--color-surface-alt);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+}
+
+.limites h4 {
+    margin: 0 0 var(--space-2);
+    font-size: 12px;
+    color: var(--color-accent);
+}
+
+.limites ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.limites li {
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.cremes {
+    background: var(--color-cat-cremes-bg);
+    color: var(--color-cat-cremes-text);
+}
+
+.acompanhamentos {
+    background: var(--color-cat-acompanhamentos-bg);
+    color: var(--color-cat-acompanhamentos-text);
+}
+
+.frutas {
+    background: var(--color-cat-frutas-bg);
+    color: var(--color-cat-frutas-text);
+}
+
+.coberturas {
+    background: var(--color-cat-coberturas-bg);
+    color: var(--color-cat-coberturas-text);
+}
+
