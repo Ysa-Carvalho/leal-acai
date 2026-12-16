@@ -2,13 +2,13 @@
  * Formulário de criar/editar produto (admin).
  * Visual alinhado ao cardápio: cards surface, inputs color-input, botões 44px+,
  * toggles animados, foco primary, container 720px centralizado.
- * Funcionalidades: preview imagem (URL/base64), tamanhos dinâmicos com
+ * Funcionalidades: preview imagem (só URL, nunca base64 — estouraria o limite
+ * do Local Storage), tamanhos dinâmicos com
  * limites por grupo + opções bloqueadas (checkboxes por grupo),
  * validação nome duplicado por unidade.
  * A unidade vem do context do AdminTemplate (seletor do topo) — não há seletor no formulário.
  *
  * TODO: refatorar isso daqui pra componentes separados (ta grande demais)
- * FIXME: validação de imagem base64 muito grande estoura o localStorage
  */
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useParams, useOutletContext } from 'react-router-dom'
@@ -377,9 +377,7 @@ export default function ProdutoForm() {
   // ---- Preview da imagem (memoized) ----
   const imagemPreview = useMemo(() => {
     if (!form.imagem) return null
-    return form.imagem.startsWith('data:') || form.imagem.startsWith('http')
-      ? form.imagem
-      : null
+    return form.imagem.startsWith('http') ? form.imagem : null
   }, [form.imagem])
 
   // ---- Submit ----
@@ -395,6 +393,13 @@ export default function ProdutoForm() {
 
     if (validarNomeDuplicado(form.nome, unidadeId, isEditing ? id : null)) {
       return setError(`Já existe um produto "${form.nome}" nesta unidade`), setSaving(false)
+    }
+
+    if (form.imagem.startsWith('data:')) {
+      return (
+        setError('Imagem em base64 não é permitida, use uma URL (https://...)'),
+        setSaving(false)
+      )
     }
 
     // Payload: converte strings para numbers
@@ -506,14 +511,14 @@ export default function ProdutoForm() {
                 value={form.imagem}
                 onChange={(e) => handleChange('imagem', e.target.value)}
                 className={styles.input}
-                placeholder="Cole aqui a URL da imagem ou base64..."
-                aria-label="URL ou base64 da imagem do produto"
+                placeholder="Cole aqui a URL da imagem..."
+                aria-label="URL da imagem do produto"
               />
               {!imagemPreview && (
                 <div className={styles.dropZonePlaceholder}>
                   <span className={styles.dropZoneIcon}>📷</span>
-                  <span className={styles.dropZoneText}>Arraste uma imagem ou cole a URL</span>
-                  <span className={styles.dropZoneHint}>Formatos: JPG, PNG, WebP · Base64 também funciona</span>
+                  <span className={styles.dropZoneText}>Cole a URL de uma imagem</span>
+                  <span className={styles.dropZoneHint}>Formatos: JPG, PNG, WebP</span>
                 </div>
               )}
               {imagemPreview && (
@@ -534,7 +539,7 @@ export default function ProdutoForm() {
                 </div>
               )}
             </div>
-            <p className={styles.helpText}>Use uma URL de imagem (https://...) ou base64. O LocalStorage tem limite ~5 MB.</p>
+            <p className={styles.helpText}>Use uma URL de imagem (https://...). Imagem em base64 não é aceita: o Local Storage tem limite de ~5 MB.</p>
           </div>
         </label>
 

@@ -55,8 +55,8 @@ function atualizarQuantidadeCarrinho() {
       <main className={styles.conteudo}>
         <Outlet key={unidadeId} context={{ unidadeId, atualizarQuantidadeCarrinho }} />
       </main>
-      <nav className={styles.bottomMenu}>
-        <NavLink 
+      <nav className={styles.bottomMenu} aria-label="Menu principal">
+        <NavLink
            to="/"
            className={({ isActive }) => isActive ? styles.ativo : ""}
         >
@@ -64,9 +64,10 @@ function atualizarQuantidadeCarrinho() {
            <span>Cardápio</span>
         </NavLink>
 
-        <NavLink 
+        <NavLink
            to="/carrinho"
            className={({ isActive }) => isActive ? styles.ativo : ""}
+           aria-label={`Carrinho, ${quantidadeCarrinho} ${quantidadeCarrinho === 1 ? "item" : "itens"}`}
         >
           <span className={styles.iconeCarrinho}>
             <ShoppingCart size={22} />

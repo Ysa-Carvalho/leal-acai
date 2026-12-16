@@ -56,8 +56,8 @@
 }
 
 .filtrosTamanho button.ativo {
-    background: var(--color-primary);
-    border-color: var(--color-primary-light);
+    background: var(--color-aqua-dark);
+    border-color: var(--color-aqua);
     color: var(--color-text);
 }
 

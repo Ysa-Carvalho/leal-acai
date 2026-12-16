@@ -181,7 +181,7 @@ export default function Produtos() {
           {/* Box "Incluso neste Açaí:" */}
           {inclusos.length > 0 && (
             <div className={styles.incluso}>
-              <span className={styles.inclusoTitulo}>Incluso neste Açaí:</span>
+              <span className={styles.inclusoTitulo}>Incluso no menor tamanho:</span>
               <ul className={styles.inclusoLista}>
                 {inclusos.map((item, i) => (
                   <li key={i} className={styles.inclusoItem}>

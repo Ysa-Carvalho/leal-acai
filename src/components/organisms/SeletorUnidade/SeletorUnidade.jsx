@@ -41,9 +41,16 @@ export default function SeletorUnidade({ unidades, unidadeAtual, onEscolher }) {
       )}
 
       {mostrarJanela && (
-        <div className={styles.fundo} role="dialog" aria-modal="true">
+        <div
+          className={styles.fundo}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-seletor-unidade"
+        >
           <div className={styles.janela}>
-            <h2 className={styles.titulo}>Escolha sua unidade</h2>
+            <h2 id="titulo-seletor-unidade" className={styles.titulo}>
+              Escolha sua unidade
+            </h2>
             <p className={styles.subtitulo}>
               Selecione a unidade mais perto de você
             </p>
