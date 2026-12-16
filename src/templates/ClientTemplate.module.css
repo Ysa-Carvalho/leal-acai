@@ -18,6 +18,12 @@
   background: var(--color-header);
 }
 
+.logo {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
 .bottomMenu {
   position: fixed;
   bottom: 0;
