@@ -81,14 +81,29 @@ export default function Carrinho() {
           {item.observacao && <p>Observação: {item.observacao}</p>}
 
           <div>
-            <button onClick={() => diminuirQuantidade(item.idItem)}>-</button>
+            <button
+              onClick={() => diminuirQuantidade(item.idItem)}
+              aria-label="Diminuir quantidade"
+            >
+              -
+            </button>
 
             <span>{item.quantidade}</span>
 
-            <button onClick={() => aumentarQuantidade(item.idItem)}>+</button>
+            <button
+              onClick={() => aumentarQuantidade(item.idItem)}
+              aria-label="Aumentar quantidade"
+            >
+              +
+            </button>
           </div>
 
-          <button onClick={() => removerItem(item.idItem)}>Remover</button>
+          <button
+            onClick={() => removerItem(item.idItem)}
+            aria-label={`Remover ${item.nomeProduto}`}
+          >
+            Remover
+          </button>
 
           <p>Subtotal: {formatarPreco(item.subtotal)}</p>
         </article>

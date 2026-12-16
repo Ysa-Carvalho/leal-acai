@@ -102,22 +102,22 @@
 }
 
 .cremes {
-    background: #352b45;
-    color: #c9a7ff;
+    background: var(--color-cat-cremes-bg);
+    color: var(--color-cat-cremes-text);
 }
 
 .acompanhamentos {
-    background: #203c38;
-    color: #83d9b0;
+    background: var(--color-cat-acompanhamentos-bg);
+    color: var(--color-cat-acompanhamentos-text);
 }
 
 .frutas {
-    background: #493a25;
-    color: #f2c879;
+    background: var(--color-cat-frutas-bg);
+    color: var(--color-cat-frutas-text);
 }
 
 .coberturas {
-    background: #26394d;
-    color: #91c5f5;
+    background: var(--color-cat-coberturas-bg);
+    color: var(--color-cat-coberturas-text);
 }
 

@@ -56,7 +56,7 @@
 }
 
 .ativo {
-  color: var(--color-accent) !important;
+  color: var(--color-lilac) !important;
 }
 
 .iconeCarrinho {
@@ -75,7 +75,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #e74c3c;
+  background: var(--color-badge);
   color: white;
   font-size: 11px;
   font-weight: bold;

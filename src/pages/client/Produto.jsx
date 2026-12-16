@@ -168,13 +168,19 @@ export default function Produto() {
       <div className={styles.quantidade}>
         <button
           onClick={() => setQuantidade(quantidade > 1 ? quantidade - 1 : 1)}
+          aria-label="Diminuir quantidade"
         >
           -
         </button>
 
         <span>{quantidade}</span>
 
-        <button onClick={() => setQuantidade(quantidade + 1)}>+</button>
+        <button
+          onClick={() => setQuantidade(quantidade + 1)}
+          aria-label="Aumentar quantidade"
+        >
+          +
+        </button>
       </div>
 
       <h2>Personalização</h2>

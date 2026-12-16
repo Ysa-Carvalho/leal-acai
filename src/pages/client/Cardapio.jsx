@@ -72,6 +72,7 @@ export default function Cardapio() {
         <button
           className={tamanhoSelecionado === "todos" ? styles.ativo : ""}
           onClick={() => setTamanhoSelecionado("todos")}
+          aria-pressed={tamanhoSelecionado === "todos"}
         >
           Todos
         </button>
@@ -81,6 +82,7 @@ export default function Cardapio() {
             key={tamanho.id}
             className={tamanhoSelecionado === tamanho.id ? styles.ativo : ""}
             onClick={() => setTamanhoSelecionado(tamanho.id)}
+            aria-pressed={tamanhoSelecionado === tamanho.id}
           >
             {tamanho.nome}
           </button>
