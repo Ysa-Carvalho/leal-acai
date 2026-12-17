@@ -10,8 +10,8 @@
  * Botão Salvar no final do formulário (não fixo).
  */
 import { useState, useEffect } from 'react'
-import { useOutletContext } from 'react-router-dom'
-import { listar, buscarPorId, salvarItem, COLECOES } from '../../services/storage'
+import { useOutletContext, useNavigate } from 'react-router-dom'
+import { listar, buscarPorId, salvarItem, setLogadoAdmin, COLECOES } from '../../services/storage'
 import styles from './Configuracoes.module.css'
 
 // Coleção para dados da loja (não existe no storage.js, usamos string direta)
@@ -176,6 +176,7 @@ const UnidadeCard = ({ unidade, updateUnidade, toggleUnidadeAtiva }) => (
 )
 
 export default function Configuracoes() {
+  const navigate = useNavigate()
   // Unidade selecionada vem do AdminTemplate (seletor do topo)
   const { unidadeId } = useOutletContext()
 
@@ -213,6 +214,12 @@ export default function Configuracoes() {
     setLoja((prev) => ({ ...prev, [field]: value }))
   }
 
+  // ---- Sair do admin ----
+  const handleLogout = () => {
+    setLogadoAdmin(false)
+    navigate('/admin/login')
+  }
+
   // Unidade atual (filtrada pelo context)
   const unidadeAtual = unidades.find((u) => u.id === unidadeId)
 
@@ -248,6 +255,16 @@ export default function Configuracoes() {
         <div className={styles.actions}>
           <Botao variant="primary" onClick={handleSave} fullWidth>
             Salvar configurações
+          </Botao>
+        </div>
+      </div>
+
+      {/* ===== SESSÃO ===== */}
+      <div className={styles.secao}>
+        <h2 className={styles.secaoTitulo}>Sessão</h2>
+        <div className={styles.actions}>
+          <Botao variant="secondary" onClick={handleLogout} fullWidth>
+            Sair do admin
           </Botao>
         </div>
       </div>

@@ -125,3 +125,13 @@ export function salvarCarrinho(itens) {
 export function limparCarrinho() {
   salvar("carrinho", []);
 }
+
+// ---------- Login do admin (trava simples, sem backend) ----------
+
+export function estaLogadoAdmin() {
+  return ler("adminLogado", false);
+}
+
+export function setLogadoAdmin(valor) {
+  salvar("adminLogado", valor);
+}
